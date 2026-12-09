@@ -158,6 +158,7 @@ const SchoolRegistration = lazy(() => import("./pages/SchoolRegistration"));
 const QuizCreate = lazy(() => import("./pages/QuizCreate"));
 const AssignmentDetail = lazy(() => import("./pages/AssignmentDetail"));
 const ScheduleDetail = lazy(() => import("./pages/ScheduleDetail"));
+const StudentToolPage = lazy(() => import("./pages/StudentToolPage"));
 const CourseAssignments = lazy(() => import("./pages/CourseAssignments"));
 const CourseAttendance = lazy(() => import("./pages/CourseAttendance"));
 const QuizResults = lazy(() => import("./pages/QuizResults"));
@@ -400,6 +401,11 @@ const App = () => (
                 <Route path="/student/assignment-results" element={<StudentAssignmentResults />} />
                 <Route path="/student/my-academic" element={<StudentMyAcademic />} />
                 <Route path="/student/presence-checkin" element={<StudentPresenceCheckin />} />
+                <Route path="/student/resources" element={<StudentToolPage toolId="student-resources" />} />
+                <Route path="/student/office-hours" element={<StudentToolPage toolId="student-office-hours" />} />
+                <Route path="/student/language-lab" element={<StudentToolPage toolId="student-language-lab" />} />
+                <Route path="/student/portfolio" element={<StudentToolPage toolId="student-portfolio" />} />
+                <Route path="/student/discussions" element={<StudentToolPage toolId="student-discussions" />} />
               </Route>
               
               <Route path="/pricing" element={<Pricing />} />

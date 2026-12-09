@@ -1177,39 +1177,94 @@ const InstitutionFacultyEdit = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-                  {PERMISSION_ITEMS.map((perm) => {
-                    const isChecked = selectedPermissions.includes(perm.id);
-                    return (
-                      <label
-                        key={perm.id}
-                        onClick={() => togglePermission(perm.id)}
-                        className={`flex items-start gap-2.5 p-3 rounded-xl border-2 cursor-pointer transition-all ${
-                          isChecked
-                            ? "bg-emerald-500/10 border-emerald-500/60 shadow-sm"
-                            : "bg-background/70 border-border/70 hover:border-border hover:bg-muted/40"
-                        }`}
-                      >
-                        <div
-                          className={`w-4 h-4 rounded mt-0.5 flex items-center justify-center shrink-0 border transition-colors ${
-                            isChecked
-                              ? "bg-emerald-600 border-emerald-600 text-white"
-                              : "border-muted-foreground/40"
-                          }`}
-                        >
-                          {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs sm:text-sm font-bold text-foreground leading-snug">
-                            {isRtl ? perm.labelAr : perm.labelEn}
-                          </p>
-                          <p className="text-[11px] text-muted-foreground line-clamp-2 mt-0.5">
-                            {isRtl ? perm.descAr : perm.descEn}
-                          </p>
-                        </div>
-                      </label>
-                    );
-                  })}
+                <div className="space-y-5">
+                  <div className="space-y-2.5">
+                    <h4 className="text-xs sm:text-sm font-black text-foreground flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-indigo-500" />
+                      {isRtl ? "أولاً: صلاحيات عضو هيئة التدريس والهيئة التعليمية" : "1. Faculty & Teaching Staff Permissions"}
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                      {PERMISSION_ITEMS.filter((p) => p.scope === "faculty").map((perm) => {
+                        const isChecked = selectedPermissions.includes(perm.id);
+                        return (
+                          <label
+                            key={perm.id}
+                            onClick={() => togglePermission(perm.id)}
+                            className={`flex items-start gap-2.5 p-3 rounded-xl border-2 cursor-pointer transition-all ${
+                              isChecked
+                                ? "bg-emerald-500/10 border-emerald-500/60 shadow-sm"
+                                : "bg-background/70 border-border/70 hover:border-border hover:bg-muted/40"
+                            }`}
+                          >
+                            <div
+                              className={`w-4 h-4 rounded mt-0.5 flex items-center justify-center shrink-0 border transition-colors ${
+                                isChecked
+                                  ? "bg-emerald-600 border-emerald-600 text-white"
+                                  : "border-muted-foreground/40"
+                              }`}
+                            >
+                              {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
+                            </div>
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <p className="text-xs sm:text-sm font-bold text-foreground leading-snug">
+                                {isRtl ? perm.labelAr : perm.labelEn}
+                              </p>
+                              <p className="text-[11px] text-muted-foreground line-clamp-2">
+                                {isRtl ? perm.descAr : perm.descEn}
+                              </p>
+                              <span className="inline-block text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                                🔗 {isRtl ? perm.pageLabelAr : perm.pageLabelEn}
+                              </span>
+                            </div>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2.5 pt-3 border-t border-border/60">
+                    <h4 className="text-xs sm:text-sm font-black text-foreground flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-teal-500" />
+                      {isRtl ? "ثانياً: صلاحيات الطالب / المتدرب" : "2. Student & Trainee Permissions"}
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                      {PERMISSION_ITEMS.filter((p) => p.scope === "student").map((perm) => {
+                        const isChecked = selectedPermissions.includes(perm.id);
+                        return (
+                          <label
+                            key={perm.id}
+                            onClick={() => togglePermission(perm.id)}
+                            className={`flex items-start gap-2.5 p-3 rounded-xl border-2 cursor-pointer transition-all ${
+                              isChecked
+                                ? "bg-teal-500/10 border-teal-500/60 shadow-sm"
+                                : "bg-background/70 border-border/70 hover:border-border hover:bg-muted/40"
+                            }`}
+                          >
+                            <div
+                              className={`w-4 h-4 rounded mt-0.5 flex items-center justify-center shrink-0 border transition-colors ${
+                                isChecked
+                                  ? "bg-teal-600 border-teal-600 text-white"
+                                  : "border-muted-foreground/40"
+                              }`}
+                            >
+                              {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
+                            </div>
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <p className="text-xs sm:text-sm font-bold text-foreground leading-snug">
+                                {isRtl ? perm.labelAr : perm.labelEn}
+                              </p>
+                              <p className="text-[11px] text-muted-foreground line-clamp-2">
+                                {isRtl ? perm.descAr : perm.descEn}
+                              </p>
+                              <span className="inline-block text-[9px] font-bold px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-700 dark:text-teal-300">
+                                🔗 {isRtl ? perm.pageLabelAr : perm.pageLabelEn}
+                              </span>
+                            </div>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               </div>
 

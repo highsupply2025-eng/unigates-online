@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   GraduationCap, Globe, BookOpen, Award, Radio, User, Star, FileText,
-  ClipboardList, Calendar, TrendingUp, Menu, LogOut, Home, Eye, Users, ShieldCheck, RefreshCw, Loader2
+  ClipboardList, Calendar, TrendingUp, Menu, LogOut, Home, Eye, Users, ShieldCheck, RefreshCw, Loader2,
+  Clock, Mic, Briefcase, MessageSquare
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useRealtimeRefresh } from "@/hooks/use-realtime-refresh";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useInstitutionIdentity } from "@/hooks/useInstitutionIdentity";
+import { useUserPermissions } from "@/hooks/useUserPermissions";
 import LanguageSelectorDropdown from "@/components/LanguageSelectorDropdown";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import ugLogo from "@/assets/ug-logo.png";
@@ -28,6 +30,7 @@ import { TimeRangeToggle } from "@/components/TimeRangeToggle";
 const StudentDashboard = () => {
   const { t, dir, language, toggleLanguage } = useLanguage();
   const { identity } = useInstitutionIdentity({ redirectOnMissing: false });
+  const { hasPermission, permissions: studentPermissions, customTitle: studentCustomTitle } = useUserPermissions("student");
   const isCollege = identity?.institutionType === "college";
   const navigate = useNavigate();
   const isRtl = dir === "rtl";
@@ -181,18 +184,25 @@ const StudentDashboard = () => {
 
   if (loading) return <div className="min-h-screen bg-background flex items-center justify-center"><div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" /></div>;
 
-  const menuItems = [
-    { to: "/student/lectures", label: isRtl ? "المحاضرات" : "Lectures", Icon: BookOpen, color: "from-indigo-500 to-indigo-600", palette: { from: "#6366f1", to: "#4f46e5", glow: "99,102,241" }, badge: newContent.lectures },
-    { to: "/student/live", label: isRtl ? "البث المباشر" : "Live Streams", Icon: Radio, color: "from-red-500 to-rose-600", palette: { from: "#ef4444", to: "#e11d48", glow: "239,68,68" }, badge: 0 },
-    { to: "/student/quizzes", label: isRtl ? "الاختبارات" : "Online Tests", Icon: ClipboardList, color: "from-purple-500 to-purple-600", palette: { from: "#a855f7", to: "#9333ea", glow: "168,85,247" }, badge: newContent.quizzes },
-    { to: "/student/assignments", label: isRtl ? "التكليفات" : "Assignments", Icon: FileText, color: "from-amber-500 to-amber-600", palette: { from: "#f59e0b", to: "#d97706", glow: "245,158,11" }, badge: 0 },
-    { to: "/student/schedules", label: isRtl ? "الجداول" : "Schedules", Icon: Calendar, color: "from-pink-500 to-pink-600", palette: { from: "#ec4899", to: "#db2777", glow: "236,72,153" }, badge: newContent.schedules },
-    { to: "/student/presence-checkin", label: isRtl ? "إثبات الحضور" : "Verify Presence", Icon: ShieldCheck, color: "from-emerald-500 to-teal-600", palette: { from: "#10b981", to: "#0d9488", glow: "16,185,129" }, badge: 0 },
-    { to: "/student/ratings", label: isRtl ? "التقييمات" : "Ratings", Icon: Star, color: "from-yellow-500 to-amber-600", palette: { from: "#eab308", to: "#d97706", glow: "234,179,8" }, badge: 0 },
-    { to: "/student/results", label: isRtl ? "نتائج الاختبارات" : "Exam Results", Icon: Award, color: "from-teal-500 to-teal-600", palette: { from: "#14b8a6", to: "#0d9488", glow: "20,184,166" }, badge: 0 },
-    { to: "/student/assignment-results", label: isRtl ? "نتائج التكليفات" : "Assignment Results", Icon: ClipboardList, color: "from-cyan-500 to-cyan-600", palette: { from: "#06b6d4", to: "#0891b2", glow: "6,182,212" }, badge: 0 },
-    { to: "/profile", label: isRtl ? "بيانات الحساب" : "Account Information", Icon: User, color: "from-cyan-500 to-cyan-600", palette: { from: "#06b6d4", to: "#0891b2", glow: "6,182,212" }, badge: 0 },
+  const allMenuItems = [
+    { perm: "access_lectures", to: "/student/lectures", label: isRtl ? "المحاضرات" : "Lectures", Icon: BookOpen, color: "from-indigo-500 to-indigo-600", palette: { from: "#6366f1", to: "#4f46e5", glow: "99,102,241" }, badge: newContent.lectures },
+    { perm: "attend_live", to: "/student/live", label: isRtl ? "البث المباشر" : "Live Streams", Icon: Radio, color: "from-red-500 to-rose-600", palette: { from: "#ef4444", to: "#e11d48", glow: "239,68,68" }, badge: 0 },
+    { perm: "take_quizzes", to: "/student/quizzes", label: isRtl ? "الاختبارات" : "Online Tests", Icon: ClipboardList, color: "from-purple-500 to-purple-600", palette: { from: "#a855f7", to: "#9333ea", glow: "168,85,247" }, badge: newContent.quizzes },
+    { perm: "submit_assignments", to: "/student/assignments", label: isRtl ? "التكليفات" : "Assignments", Icon: FileText, color: "from-amber-500 to-amber-600", palette: { from: "#f59e0b", to: "#d97706", glow: "245,158,11" }, badge: 0 },
+    { perm: "download_materials", to: "/student/resources", label: isRtl ? "مكتبة المذكرات والملخصات" : "Study Resources", Icon: FileText, color: "from-teal-500 to-emerald-600", palette: { from: "#14b8a6", to: "#10b981", glow: "20,184,166" }, badge: 0 },
+    { perm: "view_schedules", to: "/student/schedules", label: isRtl ? "الجداول" : "Schedules", Icon: Calendar, color: "from-pink-500 to-pink-600", palette: { from: "#ec4899", to: "#db2777", glow: "236,72,153" }, badge: newContent.schedules },
+    { perm: "student_office_hours", to: "/student/office-hours", label: isRtl ? "استشارات المحاضر" : "Office Hours", Icon: Clock, color: "from-cyan-500 to-blue-600", palette: { from: "#06b6d4", to: "#2563eb", glow: "6,182,212" }, badge: 0 },
+    { perm: "student_language_lab", to: "/student/language-lab", label: isRtl ? "مختبر اللغة والنطق" : "Language Lab", Icon: Mic, color: "from-fuchsia-500 to-pink-600", palette: { from: "#d946ef", to: "#ec4899", glow: "217,70,239" }, badge: 0 },
+    { perm: "student_portfolio", to: "/student/portfolio", label: isRtl ? "معرض مشاريعي" : "My Portfolio", Icon: Briefcase, color: "from-indigo-500 to-teal-600", palette: { from: "#6366f1", to: "#0d9488", glow: "99,102,241" }, badge: 0 },
+    { perm: "student_discussions", to: "/student/discussions", label: isRtl ? "منتدى النقاش" : "Discussions", Icon: MessageSquare, color: "from-emerald-500 to-teal-600", palette: { from: "#10b981", to: "#0d9488", glow: "16,185,129" }, badge: 0 },
+    { perm: "student_presence", to: "/student/presence-checkin", label: isRtl ? "إثبات الحضور" : "Verify Presence", Icon: ShieldCheck, color: "from-emerald-500 to-teal-600", palette: { from: "#10b981", to: "#0d9488", glow: "16,185,129" }, badge: 0 },
+    { perm: "student_presence", to: "/student/ratings", label: isRtl ? "التقييمات" : "Ratings", Icon: Star, color: "from-yellow-500 to-amber-600", palette: { from: "#eab308", to: "#d97706", glow: "234,179,8" }, badge: 0 },
+    { perm: "view_results", to: "/student/results", label: isRtl ? "نتائج الاختبارات" : "Exam Results", Icon: Award, color: "from-teal-500 to-teal-600", palette: { from: "#14b8a6", to: "#0d9488", glow: "20,184,166" }, badge: 0 },
+    { perm: "submit_assignments", to: "/student/assignment-results", label: isRtl ? "نتائج التكليفات" : "Assignment Results", Icon: ClipboardList, color: "from-cyan-500 to-cyan-600", palette: { from: "#06b6d4", to: "#0891b2", glow: "6,182,212" }, badge: 0 },
+    { perm: null as string | null, to: "/profile", label: isRtl ? "بيانات الحساب" : "Account Information", Icon: User, color: "from-cyan-500 to-cyan-600", palette: { from: "#06b6d4", to: "#0891b2", glow: "6,182,212" }, badge: 0 },
   ];
+
+  const menuItems = allMenuItems.filter((item) => !item.perm || hasPermission(item.perm));
 
   // Mark sections as viewed when navigating to them
   const markViewed = (key: string) => {
@@ -300,6 +310,43 @@ const StudentDashboard = () => {
           };
           return (
             <>
+              {/* Unlocked Student Pages Quick-Access Strip */}
+              <div className="mb-5 p-4 rounded-3xl border-2 border-teal-500/20 bg-gradient-to-br from-teal-500/5 via-emerald-500/5 to-transparent space-y-3">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2">
+                    <GraduationCap className="w-5 h-5 text-teal-600 dark:text-teal-400" />
+                    <h2 className="text-sm sm:text-base font-black text-foreground">
+                      {isRtl ? "بواباتك وصفحاتك التعليمية المفعلة" : "Your Unlocked Learning Pages"}
+                    </h2>
+                  </div>
+                  {studentCustomTitle && (
+                    <Badge variant="outline" className="text-[11px] font-bold bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/30">
+                      {studentCustomTitle} • {studentPermissions.length} {isRtl ? "صلاحيات" : "perms"}
+                    </Badge>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {visibleMenu.map((m) => (
+                    <Button
+                      key={m.to}
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => navigate(m.to)}
+                      className="h-9 rounded-xl font-bold text-xs gap-1.5 border-teal-500/25 hover:border-teal-500 hover:bg-teal-500/10"
+                    >
+                      <m.Icon className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                      <span>{m.label}</span>
+                      {m.badge > 0 && (
+                        <span className="px-1.5 py-0.2 rounded-full bg-teal-600 text-white text-[10px]">
+                          {m.badge}
+                        </span>
+                      )}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
               <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
                 <TimeRangeToggle value={rangeDays} onChange={setRangeDays} />
                 <div className="flex items-center gap-2">

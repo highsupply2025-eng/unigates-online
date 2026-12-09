@@ -7,8 +7,10 @@ import {
   GraduationCap, Plus, Eye, BookOpen, FileText, Video, Trash2, Globe, LogOut,
   Upload, X, Radio, Calendar, ExternalLink, ClipboardList, Star, Send, ArrowLeft, ArrowRight, MonitorPlay, Link2, Copy, Check,
   Download, Users, Clock, BarChart3, CheckCircle, HelpCircle, MoreVertical, Menu, Award, Home, Loader2, RefreshCw,
-  Circle, Square, RotateCcw, Play, AlertCircle, MessageSquare
+  Circle, Square, RotateCcw, Play, AlertCircle, MessageSquare, FolderGit2, Mic, ShieldAlert
 } from "lucide-react";
+import { useUserPermissions } from "@/hooks/useUserPermissions";
+import { EducationalToolWorkspace } from "@/components/EducationalToolWorkspace";
 import { useSmartBack } from "@/hooks/use-smart-back";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import DashboardMenuDropdown from "@/components/DashboardMenuDropdown";
@@ -60,7 +62,30 @@ const LecturerDashboard = () => {
   const location = useLocation();
   const handleHeaderBack = useSmartBack("/");
   const isRtl = dir === "rtl";
-  const VALID_TABS = ["home", "courses", "live", "quizzes", "assignments", "schedules", "attendance", "analytics", "quiz-results"] as const;
+  const VALID_TABS = [
+    "home", "courses", "live", "quizzes", "assignments", "schedules",
+    "attendance", "analytics", "quiz-results", "ratings",
+    "office-hours", "projects", "lesson-prep", "behavior", "language-lab", "certificates", "materials"
+  ] as const;
+  const TAB_REQUIRED_PERMISSION: Record<string, string> = {
+    courses: "manage_lectures",
+    live: "live_stream",
+    assignments: "manage_assignments",
+    quizzes: "create_quizzes",
+    "quiz-results": "grade_results",
+    schedules: "manage_schedules",
+    attendance: "manage_attendance",
+    analytics: "view_reports",
+    ratings: "view_students",
+    "office-hours": "office_hours",
+    projects: "graduation_projects",
+    "lesson-prep": "lesson_prep",
+    behavior: "behavior_tracking",
+    "language-lab": "speaking_lab",
+    certificates: "issue_certificates",
+    materials: "upload_materials",
+  };
+  const { hasPermission, permissions: userPermissions, customTitle: permCustomTitle } = useUserPermissions("faculty");
   const requestedTab = new URLSearchParams(location.search).get("tab");
   const initialTab = requestedTab && (VALID_TABS as readonly string[]).includes(requestedTab) ? requestedTab : "home";
 
@@ -1119,6 +1144,14 @@ const LecturerDashboard = () => {
                     attendance: { ar: "الحضور", en: "Attendance" },
                     analytics: { ar: "تحميل التقارير", en: "Export Reports" },
                     "quiz-results": { ar: "نتائج الاختبارات", en: "Quiz Results" },
+                    ratings: { ar: "تقييمات الطلاب", en: "Student Ratings" },
+                    "office-hours": { ar: "الساعات المكتبية", en: "Office Hours" },
+                    projects: { ar: "مشاريع التخرج والورش", en: "Projects & Workshops" },
+                    "lesson-prep": { ar: "دفتر التحضير", en: "Lesson Prep" },
+                    behavior: { ar: "السلوك وأولياء الأمور", en: "Behavior & Parents" },
+                    "language-lab": { ar: "مختبر اللغات", en: "Language Lab" },
+                    certificates: { ar: "إصدار الشهادات", en: "Certificates" },
+                    materials: { ar: "مكتبة المذكرات", en: "Materials Library" },
                   };
                   const cur = map[activeTab] ?? map.home;
                   return isRtl ? cur.ar : cur.en;
@@ -1146,15 +1179,23 @@ const LecturerDashboard = () => {
                 onLogout={handleLogout}
                 items={[
                   { key: "home", label: isRtl ? "الرئيسية" : "Home", Icon: Home, color: "from-blue-500 to-blue-600", onClick: () => handleTabChange("home"), active: activeTab === "home" },
-                  { key: "courses", label: isRtl ? "المحاضرات" : "Lectures", Icon: Video, color: "from-cyan-500 to-teal-600", onClick: () => handleTabChange("courses"), active: activeTab === "courses" },
-                  { key: "live", label: isRtl ? "البث المباشر" : "Live Stream", Icon: Radio, color: "from-red-500 to-rose-600", onClick: () => handleTabChange("live"), active: activeTab === "live" },
-                  { key: "schedules", label: isRtl ? "الجداول" : "Schedules", Icon: Calendar, color: "from-purple-500 to-purple-600", onClick: () => handleTabChange("schedules"), active: activeTab === "schedules" },
-                  { key: "assignments", label: isRtl ? "التكليفات" : "Assignments", Icon: ClipboardList, color: "from-blue-500 to-indigo-600", onClick: () => handleTabChange("assignments"), active: activeTab === "assignments" },
-                  { key: "quizzes", label: isRtl ? "الاختبارات" : "Online Tests", Icon: HelpCircle, color: "from-amber-500 to-amber-600", onClick: () => handleTabChange("quizzes"), active: activeTab === "quizzes" },
-                  { key: "quiz-results", label: isRtl ? "نتائج الاختبارات" : "Quiz Results", Icon: Award, color: "from-indigo-500 to-purple-600", onClick: () => handleTabChange("quiz-results"), active: activeTab === "quiz-results" },
-                  { key: "ratings", label: isRtl ? "تقييمات الطلاب" : "Student Ratings", Icon: Star, color: "from-yellow-500 to-amber-600", onClick: () => handleTabChange("ratings"), active: activeTab === "ratings" },
-                  { key: "analytics", label: isRtl ? "تحميل التقارير" : "Export Reports", Icon: Download, color: "from-green-500 to-emerald-600", onClick: () => handleTabChange("analytics"), active: activeTab === "analytics" },
-                  { key: "messages", label: isRtl ? "التواصل والمراسلات" : "Messages", Icon: MessageSquare, color: "from-teal-500 to-emerald-600", onClick: () => navigate("/institution/messages") },
+                  ...(hasPermission("manage_lectures") ? [{ key: "courses", label: isRtl ? "المحاضرات" : "Lectures", Icon: Video, color: "from-cyan-500 to-teal-600", onClick: () => handleTabChange("courses"), active: activeTab === "courses" }] : []),
+                  ...(hasPermission("live_stream") ? [{ key: "live", label: isRtl ? "البث المباشر" : "Live Stream", Icon: Radio, color: "from-red-500 to-rose-600", onClick: () => handleTabChange("live"), active: activeTab === "live" }] : []),
+                  ...(hasPermission("upload_materials") ? [{ key: "materials", label: isRtl ? "مكتبة المذكرات والمراجع" : "Materials Library", Icon: FileText, color: "from-blue-500 to-indigo-600", onClick: () => handleTabChange("materials"), active: activeTab === "materials" }] : []),
+                  ...(hasPermission("manage_schedules") ? [{ key: "schedules", label: isRtl ? "الجداول" : "Schedules", Icon: Calendar, color: "from-purple-500 to-purple-600", onClick: () => handleTabChange("schedules"), active: activeTab === "schedules" }] : []),
+                  ...(hasPermission("manage_assignments") ? [{ key: "assignments", label: isRtl ? "التكليفات" : "Assignments", Icon: ClipboardList, color: "from-blue-500 to-indigo-600", onClick: () => handleTabChange("assignments"), active: activeTab === "assignments" }] : []),
+                  ...(hasPermission("create_quizzes") ? [{ key: "quizzes", label: isRtl ? "الاختبارات" : "Online Tests", Icon: HelpCircle, color: "from-amber-500 to-amber-600", onClick: () => handleTabChange("quizzes"), active: activeTab === "quizzes" }] : []),
+                  ...(hasPermission("grade_results") ? [{ key: "quiz-results", label: isRtl ? "نتائج الاختبارات" : "Quiz Results", Icon: Award, color: "from-indigo-500 to-purple-600", onClick: () => handleTabChange("quiz-results"), active: activeTab === "quiz-results" }] : []),
+                  ...(hasPermission("manage_attendance") ? [{ key: "attendance", label: isRtl ? "كشف الحضور والغياب" : "Attendance", Icon: Users, color: "from-teal-500 to-emerald-600", onClick: () => handleTabChange("attendance"), active: activeTab === "attendance" }] : []),
+                  ...(hasPermission("office_hours") ? [{ key: "office-hours", label: isRtl ? "الساعات المكتبية" : "Office Hours", Icon: Clock, color: "from-cyan-500 to-teal-600", onClick: () => handleTabChange("office-hours"), active: activeTab === "office-hours" }] : []),
+                  ...(hasPermission("graduation_projects") ? [{ key: "projects", label: isRtl ? "مشاريع التخرج والورش" : "Projects & Workshops", Icon: FolderGit2, color: "from-indigo-500 to-purple-600", onClick: () => handleTabChange("projects"), active: activeTab === "projects" }] : []),
+                  ...(hasPermission("lesson_prep") ? [{ key: "lesson-prep", label: isRtl ? "دفتر تحضير الدروس" : "Lesson Prep", Icon: BookOpen, color: "from-amber-500 to-orange-600", onClick: () => handleTabChange("lesson-prep"), active: activeTab === "lesson-prep" }] : []),
+                  ...(hasPermission("behavior_tracking") ? [{ key: "behavior", label: isRtl ? "السلوك وأولياء الأمور" : "Behavior & Parents", Icon: Star, color: "from-emerald-500 to-green-600", onClick: () => handleTabChange("behavior"), active: activeTab === "behavior" }] : []),
+                  ...(hasPermission("speaking_lab") ? [{ key: "language-lab", label: isRtl ? "مختبر اللغات والنطق" : "Language Lab", Icon: Mic, color: "from-fuchsia-500 to-purple-600", onClick: () => handleTabChange("language-lab"), active: activeTab === "language-lab" }] : []),
+                  ...(hasPermission("issue_certificates") ? [{ key: "certificates", label: isRtl ? "إصدار الشهادات" : "Certificates", Icon: Award, color: "from-purple-500 to-indigo-600", onClick: () => handleTabChange("certificates"), active: activeTab === "certificates" }] : []),
+                  ...(hasPermission("view_students") ? [{ key: "ratings", label: isRtl ? "تقييمات الطلاب" : "Student Ratings", Icon: Star, color: "from-yellow-500 to-amber-600", onClick: () => handleTabChange("ratings"), active: activeTab === "ratings" }] : []),
+                  ...(hasPermission("view_reports") ? [{ key: "analytics", label: isRtl ? "تحميل التقارير" : "Export Reports", Icon: Download, color: "from-green-500 to-emerald-600", onClick: () => handleTabChange("analytics"), active: activeTab === "analytics" }] : []),
+                  ...(hasPermission("broadcast_messages") ? [{ key: "messages", label: isRtl ? "التواصل والمراسلات" : "Messages", Icon: MessageSquare, color: "from-teal-500 to-emerald-600", onClick: () => navigate("/institution/messages") }] : []),
                   { key: "profile", label: isRtl ? "بيانات الحساب" : "Account Information", Icon: Users, color: "from-cyan-500 to-cyan-600", onClick: () => navigate("/lecturer/profile") },
                 ]}
               />
@@ -1166,15 +1207,22 @@ const LecturerDashboard = () => {
       <main className="max-w-7xl mx-auto px-3 sm:px-4 py-5 sm:py-8">
         {approved === true && (() => {
           const heroMap: Record<string, { titleAr: string; titleEn: string; subAr: string; subEn: string; Icon: typeof Home; gradient: string; shadow: string }> = {
-            home:        { titleAr: "الرئيسية", titleEn: "Home", subAr: "نظرة عامة ومؤشرات", subEn: "Overview & analytics", Icon: BarChart3, gradient: "from-cyan-600 via-teal-600 to-emerald-600", shadow: "shadow-teal-500/40" },
-            courses:     { titleAr: "المحاضرات", titleEn: "Lectures", subAr: "إدارة محتوى المحاضرات", subEn: "Manage your lectures", Icon: Video, gradient: "from-cyan-600 via-sky-600 to-blue-600", shadow: "shadow-sky-500/40" },
-            live:        { titleAr: "البث المباشر", titleEn: "Live Stream", subAr: "إنشاء وإدارة جلسات البث", subEn: "Create & manage live sessions", Icon: Radio, gradient: "from-red-600 via-rose-600 to-pink-600", shadow: "shadow-rose-500/40" },
-            quizzes:     { titleAr: "الاختبارات", titleEn: "Online Tests", subAr: "اختبارات قصيرة للطلاب", subEn: "Quick assessments", Icon: HelpCircle, gradient: "from-amber-600 via-orange-600 to-rose-600", shadow: "shadow-amber-500/40" },
-            assignments: { titleAr: "التكليفات", titleEn: "Assignments", subAr: "إنشاء ومتابعة التكليفات", subEn: "Create & track assignments", Icon: ClipboardList, gradient: "from-blue-600 via-indigo-600 to-purple-600", shadow: "shadow-indigo-500/40" },
-            schedules:   { titleAr: "الجداول", titleEn: "Schedules", subAr: "الجداول والمواعيد", subEn: "Schedules & sessions", Icon: Calendar, gradient: "from-purple-600 via-violet-600 to-fuchsia-600", shadow: "shadow-violet-500/40" },
-            attendance:  { titleAr: "الحضور", titleEn: "Attendance", subAr: "متابعة حضور الطلاب", subEn: "Track student attendance", Icon: Users, gradient: "from-teal-600 via-emerald-600 to-green-600", shadow: "shadow-emerald-500/40" },
-            analytics:   { titleAr: "تحميل التقارير", titleEn: "Export Reports", subAr: "تنزيل تقارير الأداء", subEn: "Download performance reports", Icon: Download, gradient: "from-green-600 via-emerald-600 to-teal-600", shadow: "shadow-emerald-500/40" },
+            home:          { titleAr: "الرئيسية", titleEn: "Home", subAr: "نظرة عامة ومؤشرات", subEn: "Overview & analytics", Icon: BarChart3, gradient: "from-cyan-600 via-teal-600 to-emerald-600", shadow: "shadow-teal-500/40" },
+            courses:       { titleAr: "المحاضرات", titleEn: "Lectures", subAr: "إدارة محتوى المحاضرات", subEn: "Manage your lectures", Icon: Video, gradient: "from-cyan-600 via-sky-600 to-blue-600", shadow: "shadow-sky-500/40" },
+            live:          { titleAr: "البث المباشر", titleEn: "Live Stream", subAr: "إنشاء وإدارة جلسات البث", subEn: "Create & manage live sessions", Icon: Radio, gradient: "from-red-600 via-rose-600 to-pink-600", shadow: "shadow-rose-500/40" },
+            quizzes:       { titleAr: "الاختبارات", titleEn: "Online Tests", subAr: "اختبارات قصيرة للطلاب", subEn: "Quick assessments", Icon: HelpCircle, gradient: "from-amber-600 via-orange-600 to-rose-600", shadow: "shadow-amber-500/40" },
+            assignments:   { titleAr: "التكليفات", titleEn: "Assignments", subAr: "إنشاء ومتابعة التكليفات", subEn: "Create & track assignments", Icon: ClipboardList, gradient: "from-blue-600 via-indigo-600 to-purple-600", shadow: "shadow-indigo-500/40" },
+            schedules:     { titleAr: "الجداول", titleEn: "Schedules", subAr: "الجداول والمواعيد", subEn: "Schedules & sessions", Icon: Calendar, gradient: "from-purple-600 via-violet-600 to-fuchsia-600", shadow: "shadow-violet-500/40" },
+            attendance:    { titleAr: "الحضور", titleEn: "Attendance", subAr: "متابعة حضور الطلاب", subEn: "Track student attendance", Icon: Users, gradient: "from-teal-600 via-emerald-600 to-green-600", shadow: "shadow-emerald-500/40" },
+            analytics:     { titleAr: "تحميل التقارير", titleEn: "Export Reports", subAr: "تنزيل تقارير الأداء", subEn: "Download performance reports", Icon: Download, gradient: "from-green-600 via-emerald-600 to-teal-600", shadow: "shadow-emerald-500/40" },
             "quiz-results": { titleAr: "نتائج الاختبارات", titleEn: "Quiz Results", subAr: "متابعة نتائج الاختبارات والاعتماد", subEn: "Track quiz results & approvals", Icon: Award, gradient: "from-indigo-600 via-violet-600 to-purple-600", shadow: "shadow-violet-500/40" },
+            "office-hours": { titleAr: "الساعات المكتبية", titleEn: "Office Hours", subAr: "إدارة مواعيد الاستشارات والإرشاد", subEn: "Manage student advising slots", Icon: Clock, gradient: "from-cyan-600 via-teal-600 to-emerald-600", shadow: "shadow-teal-500/40" },
+            projects:      { titleAr: "مشاريع التخرج والورش", titleEn: "Projects & Workshops", subAr: "متابعة المشاريع والأبحاث", subEn: "Supervise capstone projects", Icon: FolderGit2, gradient: "from-indigo-600 via-purple-600 to-violet-600", shadow: "shadow-indigo-500/40" },
+            "lesson-prep": { titleAr: "دفتر التحضير", titleEn: "Lesson Prep", subAr: "خطط الدروس وتوزيع المنهج", subEn: "Daily lesson plans", Icon: BookOpen, gradient: "from-amber-600 via-orange-600 to-yellow-600", shadow: "shadow-amber-500/40" },
+            behavior:      { titleAr: "السلوك وأولياء الأمور", titleEn: "Behavior & Parents", subAr: "متابعة السلوك وتقارير الأولياء", subEn: "Behavior log & parent reports", Icon: Star, gradient: "from-emerald-600 via-green-600 to-teal-600", shadow: "shadow-emerald-500/40" },
+            "language-lab": { titleAr: "مختبر اللغات والنطق", titleEn: "Language Lab", subAr: "التقييم الصوتي وتحديد المستوى", subEn: "Speaking lab & placement", Icon: Mic, gradient: "from-fuchsia-600 via-purple-600 to-pink-600", shadow: "shadow-fuchsia-500/40" },
+            certificates:  { titleAr: "إصدار الشهادات", titleEn: "Certificates", subAr: "إصدار وتوثيق الشهادات", subEn: "Issue verified certificates", Icon: Award, gradient: "from-purple-600 via-indigo-600 to-blue-600", shadow: "shadow-purple-500/40" },
+            materials:     { titleAr: "مكتبة المذكرات", titleEn: "Materials Library", subAr: "إدارة الملازم والمراجع", subEn: "Manage study sheets & kits", Icon: FileText, gradient: "from-blue-600 via-indigo-600 to-cyan-600", shadow: "shadow-blue-500/40" },
           };
           const h = heroMap[activeTab] ?? heroMap.home;
           return (
@@ -1195,7 +1243,26 @@ const LecturerDashboard = () => {
           </div>
         )}
 
-        {approved === true && (
+        {approved === true && activeTab !== "home" && TAB_REQUIRED_PERMISSION[activeTab] && !hasPermission(TAB_REQUIRED_PERMISSION[activeTab]) ? (
+          <Card className="border-2 border-destructive/30 bg-card/90 rounded-3xl shadow-xl max-w-xl mx-auto my-8">
+            <CardContent className="p-8 text-center space-y-4">
+              <div className="w-16 h-16 mx-auto rounded-2xl bg-destructive/10 text-destructive flex items-center justify-center">
+                <ShieldAlert className="w-8 h-8" />
+              </div>
+              <h2 className="text-xl font-black text-foreground">
+                {isRtl ? "هذه الصفحة غير مفعلة في صلاحياتك" : "Page Not Enabled in Your Permissions"}
+              </h2>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {isRtl
+                  ? "لا يمتلك حسابك حالياً صلاحية الوصول إلى هذه الصفحة. يمكنك طلب تفعيلها من إدارة المؤسسة."
+                  : "Your account does not currently have permission to access this page. Contact your institution admin."}
+              </p>
+              <Button onClick={() => handleTabChange("home")} className="rounded-xl font-bold px-6">
+                {isRtl ? "العودة للرئيسية" : "Back to Home"}
+              </Button>
+            </CardContent>
+          </Card>
+        ) : approved === true && (
           <>
             {/* Quick Actions moved to dropdown menu */}
 
@@ -1211,10 +1278,69 @@ const LecturerDashboard = () => {
                 <TabsTrigger value="attendance">attendance</TabsTrigger>
                 <TabsTrigger value="analytics">analytics</TabsTrigger>
                 <TabsTrigger value="quiz-results">quiz-results</TabsTrigger>
+                <TabsTrigger value="ratings">ratings</TabsTrigger>
+                <TabsTrigger value="office-hours">office-hours</TabsTrigger>
+                <TabsTrigger value="projects">projects</TabsTrigger>
+                <TabsTrigger value="lesson-prep">lesson-prep</TabsTrigger>
+                <TabsTrigger value="behavior">behavior</TabsTrigger>
+                <TabsTrigger value="language-lab">language-lab</TabsTrigger>
+                <TabsTrigger value="certificates">certificates</TabsTrigger>
+                <TabsTrigger value="materials">materials</TabsTrigger>
               </TabsList>
 
               {/* ===== HOME / ANALYTICS DASHBOARD ===== */}
               <TabsContent value="home" dir={isRtl ? "rtl" : "ltr"}>
+                {/* Unlocked Pages Quick-Access Strip */}
+                <Card className="mb-6 border-2 border-emerald-500/20 bg-gradient-to-br from-emerald-500/5 via-teal-500/5 to-transparent rounded-3xl shadow-sm">
+                  <CardContent className="p-4 sm:p-5 space-y-3">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-2">
+                        <GraduationCap className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                        <h3 className="text-sm sm:text-base font-black text-foreground">
+                          {isRtl ? "الصفحات والأدوات التعليمية المفعلة لحسابك" : "Your Unlocked Educational Pages"}
+                        </h3>
+                      </div>
+                      {permCustomTitle && (
+                        <Badge variant="outline" className="text-[11px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
+                          {permCustomTitle} • {userPermissions.length} {isRtl ? "صلاحيات" : "perms"}
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        { perm: "manage_lectures", tab: "courses", ar: "المحاضرات والدروس", en: "Lectures", Icon: Video },
+                        { perm: "live_stream", tab: "live", ar: "البث المباشر", en: "Live Stream", Icon: Radio },
+                        { perm: "manage_assignments", tab: "assignments", ar: "التكليفات", en: "Assignments", Icon: ClipboardList },
+                        { perm: "create_quizzes", tab: "quizzes", ar: "الاختبارات", en: "Online Tests", Icon: HelpCircle },
+                        { perm: "grade_results", tab: "quiz-results", ar: "الدرجات والنتائج", en: "Quiz Results", Icon: Award },
+                        { perm: "upload_materials", tab: "materials", ar: "مكتبة المذكرات", en: "Materials", Icon: FileText },
+                        { perm: "manage_attendance", tab: "attendance", ar: "الحضور والغياب", en: "Attendance", Icon: Users },
+                        { perm: "manage_schedules", tab: "schedules", ar: "الجداول", en: "Schedules", Icon: Calendar },
+                        { perm: "office_hours", tab: "office-hours", ar: "الساعات المكتبية", en: "Office Hours", Icon: Clock },
+                        { perm: "graduation_projects", tab: "projects", ar: "مشاريع التخرج والورش", en: "Projects", Icon: FolderGit2 },
+                        { perm: "lesson_prep", tab: "lesson-prep", ar: "دفتر التحضير", en: "Lesson Prep", Icon: BookOpen },
+                        { perm: "behavior_tracking", tab: "behavior", ar: "السلوك والأولياء", en: "Behavior", Icon: Star },
+                        { perm: "speaking_lab", tab: "language-lab", ar: "مختبر اللغات", en: "Language Lab", Icon: Mic },
+                        { perm: "issue_certificates", tab: "certificates", ar: "إصدار الشهادات", en: "Certificates", Icon: Award },
+                        { perm: "view_reports", tab: "analytics", ar: "التقارير", en: "Reports", Icon: Download },
+                      ]
+                        .filter((item) => hasPermission(item.perm))
+                        .map((item) => (
+                          <Button
+                            key={item.tab}
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleTabChange(item.tab)}
+                            className="h-9 rounded-xl font-bold text-xs gap-1.5 border-primary/25 hover:border-primary hover:bg-primary/10"
+                          >
+                            <item.Icon className="w-3.5 h-3.5 text-primary" />
+                            <span>{isRtl ? item.ar : item.en}</span>
+                          </Button>
+                        ))}
+                    </div>
+                  </CardContent>
+                </Card>
 
 
 
@@ -1689,6 +1815,29 @@ const LecturerDashboard = () => {
               {/* ===== QUIZ RESULTS TAB ===== */}
               <TabsContent value="quiz-results" dir={isRtl ? "rtl" : "ltr"}>
                 <QuizResultsAllContent />
+              </TabsContent>
+
+              {/* ===== SPECIALIZED PERMISSION WORKSPACES ===== */}
+              <TabsContent value="office-hours" dir={isRtl ? "rtl" : "ltr"}>
+                <EducationalToolWorkspace toolId="office-hours" userId={user?.id} userName={profile?.full_name} isRtl={isRtl} courses={courses} />
+              </TabsContent>
+              <TabsContent value="projects" dir={isRtl ? "rtl" : "ltr"}>
+                <EducationalToolWorkspace toolId="projects" userId={user?.id} userName={profile?.full_name} isRtl={isRtl} courses={courses} />
+              </TabsContent>
+              <TabsContent value="lesson-prep" dir={isRtl ? "rtl" : "ltr"}>
+                <EducationalToolWorkspace toolId="lesson-prep" userId={user?.id} userName={profile?.full_name} isRtl={isRtl} courses={courses} />
+              </TabsContent>
+              <TabsContent value="behavior" dir={isRtl ? "rtl" : "ltr"}>
+                <EducationalToolWorkspace toolId="behavior" userId={user?.id} userName={profile?.full_name} isRtl={isRtl} courses={courses} />
+              </TabsContent>
+              <TabsContent value="language-lab" dir={isRtl ? "rtl" : "ltr"}>
+                <EducationalToolWorkspace toolId="language-lab" userId={user?.id} userName={profile?.full_name} isRtl={isRtl} courses={courses} />
+              </TabsContent>
+              <TabsContent value="certificates" dir={isRtl ? "rtl" : "ltr"}>
+                <EducationalToolWorkspace toolId="certificates" userId={user?.id} userName={profile?.full_name} isRtl={isRtl} courses={courses} />
+              </TabsContent>
+              <TabsContent value="materials" dir={isRtl ? "rtl" : "ltr"}>
+                <EducationalToolWorkspace toolId="materials" userId={user?.id} userName={profile?.full_name} isRtl={isRtl} courses={courses} />
               </TabsContent>
             </Tabs>
           </>

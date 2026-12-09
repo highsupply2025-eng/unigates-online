@@ -1,9 +1,27 @@
 import { useCallback, useEffect, useState } from "react";
-import { Navigate, Outlet, useNavigate } from "react-router-dom";
+import { Navigate, Outlet, useNavigate, useLocation } from "react-router-dom";
 import { Loader2, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useUserPermissions } from "@/hooks/useUserPermissions";
+
+const STUDENT_ROUTE_PERMISSION: Array<{ prefix: string; perm: string }> = [
+  { prefix: "/student/lectures", perm: "access_lectures" },
+  { prefix: "/student/live", perm: "attend_live" },
+  { prefix: "/student/quizzes", perm: "take_quizzes" },
+  { prefix: "/student/assignments", perm: "submit_assignments" },
+  { prefix: "/student/assignment-results", perm: "submit_assignments" },
+  { prefix: "/student/resources", perm: "download_materials" },
+  { prefix: "/student/schedules", perm: "view_schedules" },
+  { prefix: "/student/results", perm: "view_results" },
+  { prefix: "/student/office-hours", perm: "student_office_hours" },
+  { prefix: "/student/language-lab", perm: "student_language_lab" },
+  { prefix: "/student/portfolio", perm: "student_portfolio" },
+  { prefix: "/student/discussions", perm: "student_discussions" },
+  { prefix: "/student/presence-checkin", perm: "student_presence" },
+  { prefix: "/student/ratings", perm: "student_presence" },
+];
 
 interface AccessStatus {
   is_active: boolean;
@@ -14,6 +32,8 @@ const StudentAccessGuard = () => {
   const { language, dir } = useLanguage();
   const isRtl = dir === "rtl";
   const navigate = useNavigate();
+  const location = useLocation();
+  const { loading: permLoading, hasPermission } = useUserPermissions("student");
   const [loading, setLoading] = useState(true);
   const [authenticated, setAuthenticated] = useState(true);
   const [access, setAccess] = useState<AccessStatus | null>(null);
@@ -145,7 +165,34 @@ const StudentAccessGuard = () => {
     );
   }
 
-  if (access?.is_active) return <Outlet />;
+  if (access?.is_active) {
+    if (!permLoading) {
+      const matched = STUDENT_ROUTE_PERMISSION.find((r) => location.pathname.startsWith(r.prefix));
+      if (matched && !hasPermission(matched.perm)) {
+        return (
+          <div className="min-h-screen flex items-center justify-center bg-background px-4" dir={dir}>
+            <div className="w-full max-w-md rounded-2xl border-2 border-amber-500/30 bg-card p-8 text-center shadow-xl">
+              <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-amber-500/10">
+                <ShieldAlert className="h-8 w-8 text-amber-600" />
+              </div>
+              <h1 className="mb-2 text-xl font-black text-foreground">
+                {isRtl ? "هذه الصفحة غير مفعلة في صلاحياتك" : "Page Not Enabled in Your Permissions"}
+              </h1>
+              <p className="mb-6 text-sm text-muted-foreground leading-relaxed">
+                {isRtl
+                  ? "تتطلب هذه الصفحة تفعيل الصلاحية من إدارة مؤسستك. يمكنك التواصل مع الإدارة لتفعيلها لك."
+                  : "This page requires permission activation from your institution administration."}
+              </p>
+              <Button className="w-full" onClick={() => navigate("/student/dashboard", { replace: true })}>
+                {isRtl ? "العودة إلى لوحة الطالب" : "Back to Student Dashboard"}
+              </Button>
+            </div>
+          </div>
+        );
+      }
+    }
+    return <Outlet />;
+  }
 
   const contactMessage = access?.institution_type === "institute"
     ? (isRtl ? "راجع إدارة المعهد" : "Contact your institute administration")

@@ -102,156 +102,430 @@ export const ROLE_OPTIONS = buildRoleOptions(true);
 
 export interface PermissionItem {
   id: string;
+  scope: "faculty" | "student";
   labelAr: string;
   labelEn: string;
   descAr: string;
   descEn: string;
-  category: "academic" | "assessment" | "students" | "admin" | "student_access";
+  pageLabelAr: string;
+  pageLabelEn: string;
+  institutionHintAr?: string;
+  institutionHintEn?: string;
+  category: "academic" | "assessment" | "students" | "admin" | "specialized" | "student_access";
   badgeColor?: string;
 }
 
 export const PERMISSION_ITEMS: PermissionItem[] = [
-  // Academic & Lectures
+  // ==========================================
+  // 1. صلاحيات عضو هيئة التدريس (Faculty)
+  // ==========================================
   {
     id: "manage_lectures",
-    labelAr: "إدارة المحاضرات والدروس",
-    labelEn: "Manage Lectures & Lessons",
-    descAr: "إنشاء وإدارة المحاضرات، القاعات الافتراضية، وجلسات البث المباشر",
-    descEn: "Schedule lectures, virtual halls, and live video streaming",
+    scope: "faculty",
+    labelAr: "إنشاء وإدارة المحاضرات",
+    labelEn: "Create & Manage Lectures",
+    descAr: "إنشاء المقررات والدروس، رفع الفيديوهات، وتنظيم الوحدات التعليمية",
+    descEn: "Create lectures, upload videos, and organize curriculum units",
+    pageLabelAr: "صفحة: المحاضرات والدروس",
+    pageLabelEn: "Page: Lectures Manager",
+    institutionHintAr: "مشتركة للجميع",
+    institutionHintEn: "All Institutions",
     category: "academic",
     badgeColor: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20",
   },
   {
+    id: "live_stream",
+    scope: "faculty",
+    labelAr: "البث المباشر التفاعلي",
+    labelEn: "Live Streaming Studio",
+    descAr: "إطلاق جلسات البث المباشر، مشاركة الشاشة، والسبورة التفاعلية",
+    descEn: "Launch live video classes, screen share, and interactive board",
+    pageLabelAr: "صفحة: استوديو البث المباشر",
+    pageLabelEn: "Page: Live Stream Studio",
+    institutionHintAr: "مشتركة للجميع",
+    institutionHintEn: "All Institutions",
+    category: "academic",
+    badgeColor: "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20",
+  },
+  {
+    id: "manage_assignments",
+    scope: "faculty",
+    labelAr: "رفع التكليفات والواجبات",
+    labelEn: "Assignments & Homework",
+    descAr: "رفع الواجبات والتكليفات، تحديد مواعيد التسليم، واستلام الحلول",
+    descEn: "Post assignments, set deadlines, and collect submissions",
+    pageLabelAr: "صفحة: إدارة التكليفات",
+    pageLabelEn: "Page: Assignments",
+    institutionHintAr: "مشتركة للجميع",
+    institutionHintEn: "All Institutions",
+    category: "assessment",
+    badgeColor: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/20",
+  },
+  {
+    id: "create_quizzes",
+    scope: "faculty",
+    labelAr: "رفع الاختبارات وبنوك الأسئلة",
+    labelEn: "Create Quizzes & Exams",
+    descAr: "إعداد الكويزات، امتحانات ليلة الامتحان، وتحديد المستوى",
+    descEn: "Design quizzes, term exams, and question banks",
+    pageLabelAr: "صفحة: الاختبارات وبنوك الأسئلة",
+    pageLabelEn: "Page: Online Tests",
+    institutionHintAr: "مشتركة للجميع",
+    institutionHintEn: "All Institutions",
+    category: "assessment",
+    badgeColor: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20",
+  },
+  {
     id: "upload_materials",
-    labelAr: "رفع وتعديل المناهج والمذكرات",
-    labelEn: "Upload Materials & Notes",
-    descAr: "رفع الملازم والكتب والملفات الدراسية للطلاب في المقررات",
-    descEn: "Upload course files, textbooks, and handouts for students",
+    scope: "faculty",
+    labelAr: "مكتبة المذكرات والملازم والمراجع",
+    labelEn: "Materials, Notes & Handouts",
+    descAr: "رفع الكتب، ملازم المراجعة النهائية، وحقائب التدريب المفتوحة",
+    descEn: "Upload textbooks, revision sheets, and training kits",
+    pageLabelAr: "صفحة: مكتبة المذكرات والمراجع",
+    pageLabelEn: "Page: Materials Library",
+    institutionHintAr: "السنتر / الكلية / التدريب",
+    institutionHintEn: "Center / College / Training",
     category: "academic",
     badgeColor: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20",
   },
   {
     id: "manage_attendance",
-    labelAr: "رصد الحضور والغياب",
-    labelEn: "Attendance Tracking",
-    descAr: "تسجيل ومتابعة حضور وغياب الطلاب في المحاضرات والجلسات",
-    descEn: "Log and monitor student attendance in lectures and sessions",
+    scope: "faculty",
+    labelAr: "رصد الحضور والغياب الذكي",
+    labelEn: "Smart Attendance Tracking",
+    descAr: "تسجيل حضور المحاضرات والحصص بالباركود أو الكشوفات التلقائية",
+    descEn: "Log student attendance via QR/code or session sheets",
+    pageLabelAr: "صفحة: كشف الحضور والغياب",
+    pageLabelEn: "Page: Attendance",
+    institutionHintAr: "السنتر / المدرسة / الكلية",
+    institutionHintEn: "Center / School / College",
     category: "academic",
-    badgeColor: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20",
-  },
-
-  // Assessment & Quizzes
-  {
-    id: "create_quizzes",
-    labelAr: "إنشاء وبنوك الاختبارات",
-    labelEn: "Create Quizzes & Exam Banks",
-    descAr: "إعداد الاختبارات القصيرة والامتحانات وبنوك الأسئلة الإلكترونية",
-    descEn: "Design quizzes, term exams, and question banks",
-    category: "assessment",
-    badgeColor: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20",
+    badgeColor: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
   },
   {
     id: "grade_results",
-    labelAr: "تصحيح ورصد الدرجات والنتائج",
-    labelEn: "Grade Submissions & Results",
-    descAr: "تصحيح إجابات الطلاب وإدخال واعتماد النتائج الأكاديمية",
-    descEn: "Grade student submissions and post academic records",
+    scope: "faculty",
+    labelAr: "تصحيح ورصد الدرجات الدورية",
+    labelEn: "Grading & Periodic Results",
+    descAr: "تصحيح الإجابات، شيت درجات الحصص الأسبوعية، واعتماد النتائج",
+    descEn: "Grade submissions, weekly quiz sheets, and post results",
+    pageLabelAr: "صفحة: نتائج الاختبارات والدرجات",
+    pageLabelEn: "Page: Quiz & Exam Results",
+    institutionHintAr: "مشتركة للجميع",
+    institutionHintEn: "All Institutions",
     category: "assessment",
     badgeColor: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20",
+  },
+  {
+    id: "office_hours",
+    scope: "faculty",
+    labelAr: "الساعات المكتبية والإرشاد الأكاديمي",
+    labelEn: "Office Hours & Advising",
+    descAr: "فتح مواعيد استشارات فردية وجماعية واستقبال حجوزات الطلاب",
+    descEn: "Offer advising slots and manage student consultation bookings",
+    pageLabelAr: "صفحة: جدول الساعات المكتبية",
+    pageLabelEn: "Page: Office Hours",
+    institutionHintAr: "الكلية والمعهد",
+    institutionHintEn: "College & Institute",
+    category: "specialized",
+    badgeColor: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border-cyan-500/20",
+  },
+  {
+    id: "graduation_projects",
+    scope: "faculty",
+    labelAr: "مشاريع التخرج وورش العمل التطبيقية",
+    labelEn: "Graduation Projects & Workshops",
+    descAr: "الإشراف على أبحاث التخرج ومشاريع المتدربين العملية وتقييمها",
+    descEn: "Supervise capstone projects, research drafts, and practical labs",
+    pageLabelAr: "صفحة: مشاريع التخرج والورش",
+    pageLabelEn: "Page: Projects & Workshops",
+    institutionHintAr: "الكلية / مركز التدريب",
+    institutionHintEn: "College / Training Center",
+    category: "specialized",
+    badgeColor: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border-cyan-500/20",
+  },
+  {
+    id: "lesson_prep",
+    scope: "faculty",
+    labelAr: "دفتر التحضير والخطط الدراسية",
+    labelEn: "Lesson Preparation Notebook",
+    descAr: "إعداد أهداف الحصص، توزيع المنهج، واستراتيجيات التدريس",
+    descEn: "Prepare daily lesson plans, objectives, and syllabus pacing",
+    pageLabelAr: "صفحة: دفتر تحضير الدروس",
+    pageLabelEn: "Page: Lesson Prep",
+    institutionHintAr: "المدرسة",
+    institutionHintEn: "School (K-12)",
+    category: "specialized",
+    badgeColor: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
+  },
+  {
+    id: "behavior_tracking",
+    scope: "faculty",
+    labelAr: "سجل السلوك والتواصل مع أولياء الأمور",
+    labelEn: "Behavior Log & Parent Reports",
+    descAr: "رصد السلوك والملاحظات التربوية وإرسال تقارير لولي الأمر",
+    descEn: "Track student behavior notes and send reports to parents",
+    pageLabelAr: "صفحة: السلوك وأولياء الأمور",
+    pageLabelEn: "Page: Behavior & Parents",
+    institutionHintAr: "المدرسة / السنتر",
+    institutionHintEn: "School / Center",
+    category: "specialized",
+    badgeColor: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
+  },
+  {
+    id: "speaking_lab",
+    scope: "faculty",
+    labelAr: "مختبر المحادثة الصوتية وتحديد المستوى",
+    labelEn: "Language Speaking Lab & Placement",
+    descAr: "تقييم النطق الشفهي، بنك المفردات (Flashcards)، وتحديد المستوى",
+    descEn: "Evaluate speaking recordings, vocabulary banks, and placement",
+    pageLabelAr: "صفحة: مختبر اللغات والنطق",
+    pageLabelEn: "Page: Language Lab",
+    institutionHintAr: "مركز اللغات",
+    institutionHintEn: "Language Center",
+    category: "specialized",
+    badgeColor: "bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-400 border-fuchsia-500/20",
   },
   {
     id: "issue_certificates",
+    scope: "faculty",
     labelAr: "إصدار وتوثيق الشهادات",
     labelEn: "Issue & Verify Certificates",
-    descAr: "منح شهادات إتمام المقررات والدبلومات الأكاديمية",
-    descEn: "Grant completion certificates and academic diplomas",
+    descAr: "منح شهادات إتمام الدورات والورش المهنية والدبلومات بـ QR Code",
+    descEn: "Generate verified completion certificates and diplomas",
+    pageLabelAr: "صفحة: إصدار الشهادات",
+    pageLabelEn: "Page: Certificates",
+    institutionHintAr: "مركز التدريب / اللغات",
+    institutionHintEn: "Training / Language Center",
     category: "assessment",
     badgeColor: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20",
   },
-
-  // Students & Community
   {
     id: "view_students",
-    labelAr: "استعراض بيانات وسجلات الطلاب",
+    scope: "faculty",
+    labelAr: "استعراض سجلات وملفات الطلاب",
     labelEn: "View Student Directory",
     descAr: "الاطلاع على قوائم الطلاب والملفات الأكاديمية والشعب",
     descEn: "Access student roster and academic records",
+    pageLabelAr: "صفحة: دليل الطلاب وتقييماتهم",
+    pageLabelEn: "Page: Student Ratings & Roster",
+    institutionHintAr: "مشتركة للجميع",
+    institutionHintEn: "All Institutions",
     category: "students",
     badgeColor: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
   },
   {
     id: "broadcast_messages",
+    scope: "faculty",
     labelAr: "إرسال الإعلانات والرسائل الجماعية",
-    labelEn: "Broadcast Announcements",
-    descAr: "نشر التنبيهات والإعلانات وإرسال الرسائل لطلاب الشعب والقاعات",
-    descEn: "Send notifications, circulars, and messages to students",
+    labelEn: "Broadcast & Messaging",
+    descAr: "نشر التنبيهات والإعلانات والتواصل المباشر مع الطلاب والأعضاء",
+    descEn: "Send notifications, circulars, and direct messages",
+    pageLabelAr: "صفحة: التواصل والمراسلات",
+    pageLabelEn: "Page: Messages",
+    institutionHintAr: "مشتركة للجميع",
+    institutionHintEn: "All Institutions",
     category: "students",
     badgeColor: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
-  },
-  {
-    id: "manage_student_accounts",
-    labelAr: "إدارة وقبول حسابات الطلاب",
-    labelEn: "Manage Student Accounts",
-    descAr: "تفعيل وتعديل تسجيلات الطلاب في الفصول والأقسام",
-    descEn: "Approve and manage student registrations",
-    category: "students",
-    badgeColor: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
-  },
-
-  // Administration & Management
-  {
-    id: "manage_departments",
-    labelAr: "إدارة الأقسام والمقررات والشعب",
-    labelEn: "Manage Departments & Courses",
-    descAr: "إضافة وتعديل الأقسام وتوزيع المواد الدراسية",
-    descEn: "Create and update departments and course allocations",
-    category: "admin",
-    badgeColor: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
   },
   {
     id: "manage_schedules",
-    labelAr: "تنظيم الجداول والقاعات",
+    scope: "faculty",
+    labelAr: "تنظيم الجداول الدراسية والقاعات",
     labelEn: "Manage Schedules & Halls",
-    descAr: "إعداد الجداول الدراسية الأسبوعية وجداول الامتحانات",
-    descEn: "Organize weekly class timetables and hall reservations",
+    descAr: "إعداد الجداول الأسبوعية، مواعيد الحصص، وجداول الامتحانات",
+    descEn: "Organize weekly class timetables and exam schedules",
+    pageLabelAr: "صفحة: الجداول الدراسية",
+    pageLabelEn: "Page: Schedules",
+    institutionHintAr: "مشتركة للجميع",
+    institutionHintEn: "All Institutions",
     category: "admin",
     badgeColor: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
   },
   {
     id: "view_reports",
+    scope: "faculty",
     labelAr: "التقارير والإحصائيات الأكاديمية",
     labelEn: "Academic Reports & Analytics",
-    descAr: "استخراج تقارير الأداء ومعدلات النجاح والإحصاءات",
-    descEn: "Generate performance reports and analytics",
+    descAr: "استخراج تقارير الأداء ومعدلات النجاح والإحصاءات PDF",
+    descEn: "Generate performance reports and PDF analytics",
+    pageLabelAr: "صفحة: التقارير والإحصاءات",
+    pageLabelEn: "Page: Export Reports",
+    institutionHintAr: "مشتركة للجميع",
+    institutionHintEn: "All Institutions",
     category: "admin",
     badgeColor: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
   },
 
-  // Student Access Privileges
+  // ==========================================
+  // 2. صلاحيات الطالب / المتدرب (Student)
+  // ==========================================
   {
     id: "access_lectures",
-    labelAr: "حضور المحاضرات والبث المباشر",
-    labelEn: "Attend Lectures & Live Streams",
-    descAr: "مشاهدة الدروس المسجلة وحضور غرف البث الافتراضية",
-    descEn: "Watch recorded lectures and join live virtual sessions",
+    scope: "student",
+    labelAr: "مشاهدة المحاضرات والدروس",
+    labelEn: "Watch Lectures & Lessons",
+    descAr: "مشاهدة الدروس المسجلة، تدوين الملاحظات، ومتابعة التقدم",
+    descEn: "Watch recorded lectures and track course progress",
+    pageLabelAr: "صفحة: قاعة المحاضرات",
+    pageLabelEn: "Page: Lectures",
+    institutionHintAr: "أساسية للطالب",
+    institutionHintEn: "Core Student",
     category: "student_access",
     badgeColor: "bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/20",
   },
   {
-    id: "submit_exams",
-    labelAr: "أداء الاختبارات والواجبات",
-    labelEn: "Take Exams & Homework",
-    descAr: "حل التكليفات والامتحانات الفصلية وتسليم الإجابات",
-    descEn: "Submit quizzes, assignments, and semester tests",
+    id: "attend_live",
+    scope: "student",
+    labelAr: "حضور البث المباشر التفاعلي",
+    labelEn: "Attend Live Streams",
+    descAr: "الانضمام لغرف البث المباشر، الشات التفاعلي، ورفع اليد",
+    descEn: "Join live virtual classrooms and interactive sessions",
+    pageLabelAr: "صفحة: البث المباشر",
+    pageLabelEn: "Page: Live Streams",
+    institutionHintAr: "أساسية للطالب",
+    institutionHintEn: "Core Student",
     category: "student_access",
-    badgeColor: "bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/20",
+    badgeColor: "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20",
+  },
+  {
+    id: "submit_assignments",
+    scope: "student",
+    labelAr: "أداء وتسليم التكليفات والواجبات",
+    labelEn: "Submit Assignments & Homework",
+    descAr: "استلام الواجبات، رفع ملفات الحلول، ومراجعة ملاحظات المعلم",
+    descEn: "View assignments, upload solutions, and check feedback",
+    pageLabelAr: "صفحة: التكليفات والواجبات",
+    pageLabelEn: "Page: Assignments",
+    institutionHintAr: "أساسية للطالب",
+    institutionHintEn: "Core Student",
+    category: "student_access",
+    badgeColor: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
+  },
+  {
+    id: "take_quizzes",
+    scope: "student",
+    labelAr: "أداء الاختبارات الإلكترونية",
+    labelEn: "Take Online Quizzes & Exams",
+    descAr: "دخول الاختبارات المؤقتة والكويزات الأسبوعية وتحديد المستوى",
+    descEn: "Take timed online exams, quizzes, and placement tests",
+    pageLabelAr: "صفحة: الاختبارات",
+    pageLabelEn: "Page: Online Tests",
+    institutionHintAr: "أساسية للطالب",
+    institutionHintEn: "Core Student",
+    category: "student_access",
+    badgeColor: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20",
   },
   {
     id: "download_materials",
-    labelAr: "تحميل المذكرات والملفات التعليمية",
-    labelEn: "Download Resources & Notes",
-    descAr: "تنزيل الملازم الدراسية والملفات المرفقة",
-    descEn: "Download study notes and course handouts",
+    scope: "student",
+    labelAr: "بنك المذكرات والملخصات والتحميل",
+    labelEn: "Download Notes & Study Kits",
+    descAr: "تصفح وتحميل الملازم الدراسية، المراجعات، وحقائب التدريب",
+    descEn: "Browse and download study notes, slides, and kits",
+    pageLabelAr: "صفحة: مكتبة المذكرات والملفات",
+    pageLabelEn: "Page: Study Resources",
+    institutionHintAr: "مقترحة للطالب",
+    institutionHintEn: "Recommended",
+    category: "student_access",
+    badgeColor: "bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/20",
+  },
+  {
+    id: "view_results",
+    scope: "student",
+    labelAr: "سجل الدرجات والنتائج والشهادات",
+    labelEn: "Grades, Results & Certificates",
+    descAr: "متابعة درجات الاختبارات والتكليفات وتنزيل الشهادات الموثقة",
+    descEn: "Track quiz/assignment grades and download certificates",
+    pageLabelAr: "صفحة: نتائجي وشهاداتي",
+    pageLabelEn: "Page: Results & Certificates",
+    institutionHintAr: "مقترحة للطالب",
+    institutionHintEn: "Recommended",
+    category: "student_access",
+    badgeColor: "bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/20",
+  },
+  {
+    id: "view_schedules",
+    scope: "student",
+    labelAr: "جدول الحصص والمحاضرات والمواعيد",
+    labelEn: "Schedules & Timetable",
+    descAr: "عرض جدول المحاضرات الأسبوعي ومواعيد الامتحانات القادمة",
+    descEn: "View weekly class schedule and upcoming exam dates",
+    pageLabelAr: "صفحة: الجداول الدراسية",
+    pageLabelEn: "Page: Schedules",
+    institutionHintAr: "مقترحة للطالب",
+    institutionHintEn: "Recommended",
+    category: "student_access",
+    badgeColor: "bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/20",
+  },
+  {
+    id: "student_office_hours",
+    scope: "student",
+    labelAr: "حجز الساعات المكتبية والاستشارات",
+    labelEn: "Book Office Hours & Advising",
+    descAr: "حجز موعد استشارة أكاديمية مع دكتور المادة أو المرشد",
+    descEn: "Book 1-on-1 advising sessions with instructors",
+    pageLabelAr: "صفحة: استشارات المحاضر",
+    pageLabelEn: "Page: Office Hours",
+    institutionHintAr: "الكلية والمعهد",
+    institutionHintEn: "College & Institute",
+    category: "student_access",
+    badgeColor: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border-cyan-500/20",
+  },
+  {
+    id: "student_language_lab",
+    scope: "student",
+    labelAr: "مختبر التدريبات الصوتية والمحادثة",
+    labelEn: "Language Practice & Audio Lab",
+    descAr: "تسجيل النطق الصوتي، حفظ المفردات، وسماع تصحيح المعلم",
+    descEn: "Record pronunciation exercises and practice vocabulary",
+    pageLabelAr: "صفحة: مختبر اللغة والنطق",
+    pageLabelEn: "Page: Language Lab",
+    institutionHintAr: "مركز اللغات",
+    institutionHintEn: "Language Center",
+    category: "student_access",
+    badgeColor: "bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-400 border-fuchsia-500/20",
+  },
+  {
+    id: "student_portfolio",
+    scope: "student",
+    labelAr: "ملف الأعمال والمشاريع (Portfolio)",
+    labelEn: "Projects Portfolio",
+    descAr: "رفع مشاريع التخرج والتطبيقات العملية وبناء معرض أعمال",
+    descEn: "Upload capstone projects and build your portfolio",
+    pageLabelAr: "صفحة: معرض مشاريعي",
+    pageLabelEn: "Page: My Portfolio",
+    institutionHintAr: "التدريب / الكلية",
+    institutionHintEn: "Training / College",
+    category: "student_access",
+    badgeColor: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/20",
+  },
+  {
+    id: "student_discussions",
+    scope: "student",
+    labelAr: "غرفة الأسئلة والمناقشة الأكاديمية",
+    labelEn: "Academic Q&A Discussions",
+    descAr: "طرح الأسئلة في المقررات والتفاعل مع المحاضر والزملاء",
+    descEn: "Ask course questions and discuss with instructors & peers",
+    pageLabelAr: "صفحة: منتدى النقاش",
+    pageLabelEn: "Page: Discussions",
+    institutionHintAr: "مشتركة للجميع",
+    institutionHintEn: "All Institutions",
+    category: "student_access",
+    badgeColor: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
+  },
+  {
+    id: "student_presence",
+    scope: "student",
+    labelAr: "إثبات الحضور وتقييم المحاضرين",
+    labelEn: "Presence Check-in & Ratings",
+    descAr: "تسجيل الحضور الذكي للجلسات وتقييم جودة المحاضرات",
+    descEn: "Verify session attendance and submit course ratings",
+    pageLabelAr: "صفحة: إثبات الحضور والتقييمات",
+    pageLabelEn: "Page: Presence & Ratings",
+    institutionHintAr: "مشتركة للجميع",
+    institutionHintEn: "All Institutions",
     category: "student_access",
     badgeColor: "bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/20",
   },
@@ -259,65 +533,68 @@ export const PERMISSION_ITEMS: PermissionItem[] = [
 
 export const ROLE_PERMISSION_PRESETS: Record<string, string[]> = {
   dean: [
-    "manage_lectures", "upload_materials", "manage_attendance",
-    "create_quizzes", "grade_results", "issue_certificates",
-    "view_students", "broadcast_messages", "manage_student_accounts",
-    "manage_departments", "manage_schedules", "view_reports",
+    "manage_lectures", "live_stream", "manage_assignments", "create_quizzes",
+    "upload_materials", "manage_attendance", "grade_results", "office_hours",
+    "graduation_projects", "issue_certificates", "view_students", "broadcast_messages",
+    "manage_schedules", "view_reports",
   ],
   vice_dean_postgrad: [
-    "manage_lectures", "upload_materials", "manage_attendance",
-    "create_quizzes", "grade_results", "issue_certificates",
-    "view_students", "broadcast_messages", "manage_departments", "view_reports",
+    "manage_lectures", "live_stream", "manage_assignments", "create_quizzes",
+    "upload_materials", "manage_attendance", "grade_results", "office_hours",
+    "graduation_projects", "issue_certificates", "view_students", "broadcast_messages", "view_reports",
   ],
   vice_dean_students: [
     "manage_attendance", "view_students", "broadcast_messages",
-    "manage_student_accounts", "manage_schedules", "view_reports",
+    "manage_schedules", "view_reports", "office_hours",
   ],
   vice_dean_community: [
     "broadcast_messages", "view_students", "view_reports",
   ],
   college_secretary: [
     "manage_attendance", "view_students", "broadcast_messages",
-    "manage_student_accounts", "manage_schedules", "view_reports",
+    "manage_schedules", "view_reports",
   ],
   department_head: [
-    "manage_lectures", "upload_materials", "manage_attendance",
-    "create_quizzes", "grade_results", "view_students",
-    "broadcast_messages", "manage_departments", "manage_schedules", "view_reports",
+    "manage_lectures", "live_stream", "manage_assignments", "create_quizzes",
+    "upload_materials", "manage_attendance", "grade_results", "office_hours",
+    "graduation_projects", "view_students", "broadcast_messages", "manage_schedules", "view_reports",
   ],
   professor: [
-    "manage_lectures", "upload_materials", "manage_attendance",
-    "create_quizzes", "grade_results", "issue_certificates",
-    "view_students", "broadcast_messages",
+    "manage_lectures", "live_stream", "manage_assignments", "create_quizzes",
+    "upload_materials", "manage_attendance", "grade_results", "office_hours",
+    "graduation_projects", "issue_certificates", "view_students", "broadcast_messages",
   ],
   doctor: [
-    "manage_lectures", "upload_materials", "manage_attendance",
-    "create_quizzes", "grade_results", "view_students", "broadcast_messages",
+    "manage_lectures", "live_stream", "manage_assignments", "create_quizzes",
+    "upload_materials", "manage_attendance", "grade_results", "office_hours",
+    "graduation_projects", "view_students", "broadcast_messages",
   ],
   lecturer: [
-    "manage_lectures", "upload_materials", "manage_attendance",
-    "create_quizzes", "grade_results", "view_students", "broadcast_messages",
+    "manage_lectures", "live_stream", "manage_assignments", "create_quizzes",
+    "upload_materials", "manage_attendance", "grade_results", "view_students", "broadcast_messages",
   ],
   teacher: [
-    "manage_lectures", "upload_materials", "manage_attendance",
-    "create_quizzes", "grade_results", "view_students", "broadcast_messages",
+    "manage_lectures", "live_stream", "manage_assignments", "create_quizzes",
+    "upload_materials", "manage_attendance", "grade_results", "lesson_prep",
+    "behavior_tracking", "view_students", "broadcast_messages",
   ],
   teaching_assistant: [
-    "manage_lectures", "upload_materials", "manage_attendance",
-    "grade_results", "view_students",
+    "manage_lectures", "manage_assignments", "upload_materials", "manage_attendance",
+    "grade_results", "office_hours", "view_students",
   ],
   assistant_lecturer: [
-    "manage_lectures", "upload_materials", "manage_attendance",
-    "grade_results", "view_students",
+    "manage_lectures", "manage_assignments", "upload_materials", "manage_attendance",
+    "grade_results", "office_hours", "view_students",
   ],
   library_manager: [
     "upload_materials", "view_students", "broadcast_messages",
   ],
   student: [
-    "access_lectures", "submit_exams", "download_materials",
+    "access_lectures", "attend_live", "submit_assignments", "take_quizzes",
+    "download_materials", "view_results", "view_schedules", "student_discussions", "student_presence",
   ],
   custom: [
-    "manage_lectures", "upload_materials", "view_students",
+    "manage_lectures", "live_stream", "manage_assignments", "create_quizzes", "upload_materials",
   ],
 };
 
@@ -1527,51 +1804,133 @@ export const FacultyMemberForm = ({
               </div>
             </div>
 
-            {/* Permissions Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {PERMISSION_ITEMS.map((perm) => {
-                const isChecked = selectedPermissions.includes(perm.id);
-                return (
-                  <div
-                    key={perm.id}
-                    onClick={() => togglePermission(perm.id)}
-                    className={`flex items-start gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-all duration-200 select-none ${
-                      isChecked
-                        ? "bg-primary/10 border-primary shadow-sm"
-                        : "bg-background/60 border-border/80 hover:border-primary/40 hover:bg-muted/40"
-                    }`}
-                  >
-                    <div
-                      className={`w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
-                        isChecked
-                          ? "bg-primary border-primary text-white shadow-xs"
-                          : "border-muted-foreground/40 bg-background"
-                      }`}
-                    >
-                      {isChecked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                    </div>
-                    <div className="space-y-1 min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-1.5">
-                        <span className="text-xs font-black text-foreground leading-snug">
-                          {isRtl ? perm.labelAr : perm.labelEn}
-                        </span>
-                        {perm.badgeColor && (
-                          <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md border shrink-0 ${perm.badgeColor}`}>
-                            {perm.category === "academic" ? (isRtl ? "تدريس" : "Academic") :
-                             perm.category === "assessment" ? (isRtl ? "اختبارات" : "Exams") :
-                             perm.category === "students" ? (isRtl ? "طلاب" : "Students") :
-                             perm.category === "admin" ? (isRtl ? "إدارة" : "Admin") :
-                             (isRtl ? "طالب" : "Student")}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[10px] text-muted-foreground leading-relaxed line-clamp-2">
-                        {isRtl ? perm.descAr : perm.descEn}
-                      </p>
-                    </div>
+            {/* Permissions Divided into Two Clear Sections: Faculty vs Student */}
+            <div className="space-y-6">
+              {/* Group 1: Faculty / Staff Permissions */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2 px-1">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-indigo-500" />
+                    <h3 className="text-xs sm:text-sm font-black text-foreground">
+                      {isRtl
+                        ? "أولاً: صلاحيات عضو هيئة التدريس والهيئة التعليمية (تتحول لصفحات في حساب المحاضر/المعلم)"
+                        : "1. Faculty & Teaching Staff Permissions (Unlock Instructor Pages)"}
+                    </h3>
                   </div>
-                );
-              })}
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                    {PERMISSION_ITEMS.filter((p) => p.scope === "faculty" && selectedPermissions.includes(p.id)).length} / {PERMISSION_ITEMS.filter((p) => p.scope === "faculty").length}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {PERMISSION_ITEMS.filter((p) => p.scope === "faculty").map((perm) => {
+                    const isChecked = selectedPermissions.includes(perm.id);
+                    return (
+                      <div
+                        key={perm.id}
+                        onClick={() => togglePermission(perm.id)}
+                        className={`flex items-start gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-all duration-200 select-none ${
+                          isChecked
+                            ? "bg-primary/10 border-primary shadow-sm"
+                            : "bg-background/60 border-border/80 hover:border-primary/40 hover:bg-muted/40"
+                        }`}
+                      >
+                        <div
+                          className={`w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                            isChecked
+                              ? "bg-primary border-primary text-white shadow-xs"
+                              : "border-muted-foreground/40 bg-background"
+                          }`}
+                        >
+                          {isChecked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                        </div>
+                        <div className="space-y-1 min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className="text-xs font-black text-foreground leading-snug">
+                              {isRtl ? perm.labelAr : perm.labelEn}
+                            </span>
+                            {perm.institutionHintAr && (
+                              <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md border shrink-0 ${perm.badgeColor || ""}`}>
+                                {isRtl ? perm.institutionHintAr : perm.institutionHintEn}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[10px] text-muted-foreground leading-relaxed line-clamp-2">
+                            {isRtl ? perm.descAr : perm.descEn}
+                          </p>
+                          <div className="pt-0.5">
+                            <span className="inline-flex items-center gap-1 text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                              🔗 {isRtl ? perm.pageLabelAr : perm.pageLabelEn}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Group 2: Student Permissions */}
+              <div className="space-y-3 pt-4 border-t border-border/60">
+                <div className="flex items-center justify-between gap-2 px-1">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-teal-500" />
+                    <h3 className="text-xs sm:text-sm font-black text-foreground">
+                      {isRtl
+                        ? "ثانياً: صلاحيات الطالب / المتدرب (تتحول لصفحات تعليمية في بوابة الطالب)"
+                        : "2. Student & Trainee Permissions (Unlock Student Portal Pages)"}
+                    </h3>
+                  </div>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-500/10 text-teal-600 dark:text-teal-400">
+                    {PERMISSION_ITEMS.filter((p) => p.scope === "student" && selectedPermissions.includes(p.id)).length} / {PERMISSION_ITEMS.filter((p) => p.scope === "student").length}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {PERMISSION_ITEMS.filter((p) => p.scope === "student").map((perm) => {
+                    const isChecked = selectedPermissions.includes(perm.id);
+                    return (
+                      <div
+                        key={perm.id}
+                        onClick={() => togglePermission(perm.id)}
+                        className={`flex items-start gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-all duration-200 select-none ${
+                          isChecked
+                            ? "bg-teal-500/10 border-teal-500 shadow-sm"
+                            : "bg-background/60 border-border/80 hover:border-teal-500/40 hover:bg-muted/40"
+                        }`}
+                      >
+                        <div
+                          className={`w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                            isChecked
+                              ? "bg-teal-600 border-teal-600 text-white shadow-xs"
+                              : "border-muted-foreground/40 bg-background"
+                          }`}
+                        >
+                          {isChecked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                        </div>
+                        <div className="space-y-1 min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className="text-xs font-black text-foreground leading-snug">
+                              {isRtl ? perm.labelAr : perm.labelEn}
+                            </span>
+                            {perm.institutionHintAr && (
+                              <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md border shrink-0 ${perm.badgeColor || ""}`}>
+                                {isRtl ? perm.institutionHintAr : perm.institutionHintEn}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[10px] text-muted-foreground leading-relaxed line-clamp-2">
+                            {isRtl ? perm.descAr : perm.descEn}
+                          </p>
+                          <div className="pt-0.5">
+                            <span className="inline-flex items-center gap-1 text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/20">
+                              🔗 {isRtl ? perm.pageLabelAr : perm.pageLabelEn}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </div>
 

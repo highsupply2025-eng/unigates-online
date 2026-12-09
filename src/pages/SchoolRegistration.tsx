@@ -14,7 +14,6 @@ import { useSmartBack } from "@/hooks/use-smart-back";
 import { isPlatformUnderDevelopment } from "@/lib/platformAvailability";
 import PlatformUnderDevelopment from "@/components/PlatformUnderDevelopment";
 import CloudHeader from "@/components/cloud/CloudHeader";
-import CloudFooter from "@/components/cloud/CloudFooter";
 
 const countryCodes = [
   { code: "+20", country: "🇪🇬" }, { code: "+966", country: "🇸🇦" },
@@ -257,8 +256,6 @@ const SchoolRegistration = () => {
           </div>
         )}
       </main>
-
-      <CloudFooter />
     </div>
   );
 };

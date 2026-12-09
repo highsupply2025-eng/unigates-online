@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Loader2, ArrowRight, ArrowLeft,
-  Eye, EyeOff, Mail, Lock
+  Eye, EyeOff, Mail, Lock, KeyRound, ShieldCheck
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +11,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 import CloudHeader from "@/components/cloud/CloudHeader";
-import CloudFooter from "@/components/cloud/CloudFooter";
 import ugLogo from "@/assets/unigates-logo-transparent.png";
 
 const Login = () => {
@@ -19,7 +18,16 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [isNative, setIsNative] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    import("@capacitor/core")
+      .then(({ Capacitor }) => {
+        try { setIsNative(Capacitor.isNativePlatform()); } catch { /* ignore */ }
+      })
+      .catch(() => {});
+  }, []);
   const [searchParams] = useSearchParams();
 
   const nextParam = searchParams.get("next");
@@ -516,120 +524,143 @@ const Login = () => {
   };
 
   return (
-    <div className="cloud-site min-h-screen bg-background text-foreground flex flex-col font-sans" dir={dir}>
-      <CloudHeader />
+    <div className="cloud-site min-h-screen bg-gradient-to-br from-emerald-50/70 via-background to-teal-50/50 text-foreground flex flex-col font-sans" dir={dir}>
+      {isNative ? (
+        <header className="px-4 py-3 flex items-center justify-between border-b border-border/60 bg-white/80 backdrop-blur-lg sticky top-0 z-30">
+          <Button variant="ghost" size="sm" onClick={() => navigate("/")} className="gap-1.5 font-bold text-xs">
+            {isRtl ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
+            <span>{isRtl ? "رجوع" : "Back"}</span>
+          </Button>
+          <span className="font-black text-sm tracking-tight text-foreground">UNIGATES</span>
+          <div className="w-12" />
+        </header>
+      ) : (
+        <CloudHeader />
+      )}
 
       {/* Main Login Hub Content */}
-      <main className="flex-1 flex items-center justify-center px-4 py-12 md:py-16">
-        <div className="max-w-md w-full bg-card border border-border rounded-2xl shadow-xs p-6 sm:p-8 space-y-6">
-          <form onSubmit={handleLogin} className="space-y-5">
-            {/* Brand Logo & Title */}
-            <div className="flex flex-col items-center text-center space-y-2.5">
-              <div className="w-16 h-16 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center p-2.5">
-                <img src={ugLogo} alt="UNIGATES" className="w-full h-full object-contain" />
+      <main className="flex-1 flex items-center justify-center px-4 py-10 md:py-16">
+        <div className="max-w-md w-full bg-white border-2 border-emerald-500/15 rounded-3xl shadow-2xl shadow-emerald-950/5 overflow-hidden">
+          <div className="h-2 bg-gradient-to-r from-emerald-500 via-teal-600 to-indigo-600" />
+          <div className="p-6 sm:p-8 space-y-6">
+            <form onSubmit={handleLogin} className="space-y-5">
+              {/* Brand Logo & Title */}
+              <div className="flex flex-col items-center text-center space-y-3">
+                <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center p-2.5 shadow-sm">
+                  <img src={ugLogo} alt="UNIGATES" className="w-full h-full object-contain" />
+                </div>
+
+                <div>
+                  <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+                    {t.loginPage.title}
+                  </h1>
+                  <p className="text-xs text-slate-500 font-medium mt-1">
+                    {t.loginPage.subtitle}
+                  </p>
+                </div>
               </div>
 
-              <div>
-                <h1 className="text-2xl font-black text-foreground tracking-tight">
-                  {t.loginPage.title}
-                </h1>
-                <p className="text-xs text-muted-foreground font-medium mt-1">
-                  {t.loginPage.subtitle}
+              {/* Form Fields */}
+              <div className="space-y-4 pt-1">
+                {/* Email Address Field */}
+                <div className="space-y-1.5 text-start">
+                  <Label htmlFor="login-email" className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                    <Mail className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>{isRtl ? "البريد الإلكتروني" : "Email Address"}</span>
+                  </Label>
+                  <div className="relative flex items-center">
+                    <div className="absolute start-0 top-0 bottom-0 w-10 flex items-center justify-center text-slate-400 pointer-events-none z-10">
+                      <Mail className="w-4 h-4" />
+                    </div>
+                    <Input
+                      id="login-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder={t.loginPage.emailPlaceholder || "name@example.com"}
+                      dir="ltr"
+                      className="h-12 ps-10 pe-3 text-sm bg-slate-50/70 border-slate-200 text-slate-900 placeholder:text-slate-400 rounded-xl focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 transition-all"
+                      required
+                      autoComplete="email"
+                    />
+                  </div>
+                </div>
+
+                {/* Password Field */}
+                <div className="space-y-1.5 text-start">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="login-password" className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                      <Lock className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>{isRtl ? "كلمة المرور" : "Password"}</span>
+                    </Label>
+                    <Link
+                      to="/forgot-password"
+                      tabIndex={-1}
+                      className="text-[11px] font-bold text-emerald-700 hover:underline transition-colors"
+                    >
+                      {t.loginPage.forgotPassword}
+                    </Link>
+                  </div>
+
+                  <div className="relative flex items-center">
+                    <div className="absolute start-0 top-0 bottom-0 w-10 flex items-center justify-center text-slate-400 pointer-events-none z-10">
+                      <Lock className="w-4 h-4" />
+                    </div>
+                    <Input
+                      id="login-password"
+                      type={showPassword ? "text" : "password"}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder={t.loginPage.passwordPlaceholder || "••••••••••••"}
+                      dir="ltr"
+                      className="h-12 ps-10 pe-11 text-sm bg-slate-50/70 border-slate-200 text-slate-900 placeholder:text-slate-400 rounded-xl focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 transition-all"
+                      required
+                      autoComplete="current-password"
+                    />
+                    <button
+                      type="button"
+                      aria-label={showPassword ? (isRtl ? "إخفاء كلمة المرور" : "Hide password") : (isRtl ? "إظهار كلمة المرور" : "Show password")}
+                      aria-pressed={showPassword}
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute end-2 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 transition-colors z-10"
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Login Submit Button */}
+              <Button
+                type="submit"
+                className="w-full h-12 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-sm font-black shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all"
+                disabled={loading}
+              >
+                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowIcon className="w-4 h-4" />}
+                <span>{t.login}</span>
+              </Button>
+
+              {/* Invite Code Quick Access & Signup Link */}
+              <div className="pt-2 space-y-3 border-t border-slate-100">
+                <Link
+                  to="/invite"
+                  className="w-full h-10 rounded-xl border border-emerald-500/30 bg-emerald-50/60 hover:bg-emerald-50 text-emerald-800 text-xs font-bold flex items-center justify-center gap-2 transition-colors"
+                >
+                  <KeyRound className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>{isRtl ? "لديك كود دعوة مؤقت؟ سجّل الآن" : "Have an invite code? Register here"}</span>
+                </Link>
+
+                <p className="text-center text-xs text-slate-500 font-medium">
+                  {language === "ar" ? "ليس لديك حساب؟" : "Don't have an account?"}{" "}
+                  <Link to="/signup" className="text-emerald-700 font-black hover:underline">
+                    {language === "ar" ? "تسجيل حساب جديد" : "Sign up"}
+                  </Link>
                 </p>
               </div>
-            </div>
-
-            {/* Form Fields */}
-            <div className="space-y-4 pt-1">
-              {/* Email Address Field */}
-              <div className="space-y-1.5 text-start">
-                <Label htmlFor="login-email" className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-primary" />
-                  <span>{isRtl ? "البريد الإلكتروني" : "Email Address"}</span>
-                </Label>
-                <div className="relative flex items-center">
-                  <div className="absolute start-0 top-0 bottom-0 w-10 flex items-center justify-center text-muted-foreground pointer-events-none z-10">
-                    <Mail className="w-4 h-4" />
-                  </div>
-                  <Input
-                    id="login-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder={t.loginPage.emailPlaceholder || "name@example.com"}
-                    dir="ltr"
-                    className="h-11 ps-9 pe-3 text-sm bg-background border-border text-foreground placeholder:text-muted-foreground rounded-lg focus:border-primary focus:ring-1 focus:ring-primary transition-all"
-                    required
-                    autoComplete="email"
-                  />
-                </div>
-              </div>
-
-              {/* Password Field */}
-              <div className="space-y-1.5 text-start">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="login-password" className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                    <Lock className="w-3.5 h-3.5 text-primary" />
-                    <span>{isRtl ? "كلمة المرور" : "Password"}</span>
-                  </Label>
-                  <Link
-                    to="/forgot-password"
-                    tabIndex={-1}
-                    className="text-[11px] font-bold text-primary hover:underline transition-colors"
-                  >
-                    {t.loginPage.forgotPassword}
-                  </Link>
-                </div>
-
-                <div className="relative flex items-center">
-                  <div className="absolute start-0 top-0 bottom-0 w-10 flex items-center justify-center text-muted-foreground pointer-events-none z-10">
-                    <Lock className="w-4 h-4" />
-                  </div>
-                  <Input
-                    id="login-password"
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder={t.loginPage.passwordPlaceholder || "••••••••••••"}
-                    dir="ltr"
-                    className="h-11 ps-9 pe-10 text-sm bg-background border-border text-foreground placeholder:text-muted-foreground rounded-lg focus:border-primary focus:ring-1 focus:ring-primary transition-all"
-                    required
-                    autoComplete="current-password"
-                  />
-                  <button
-                    type="button"
-                    aria-label={showPassword ? (isRtl ? "إخفاء كلمة المرور" : "Hide password") : (isRtl ? "إظهار كلمة المرور" : "Show password")}
-                    aria-pressed={showPassword}
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute end-2 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground transition-colors z-10"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Login Submit Button */}
-            <Button
-              type="submit"
-              className="w-full h-11 cloud-primary text-sm font-bold flex items-center justify-center gap-2"
-              disabled={loading}
-            >
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowIcon className="w-4 h-4" />}
-              <span>{t.login}</span>
-            </Button>
-
-            <p className="text-center text-xs text-muted-foreground pt-1">
-              {language === "ar" ? "ليس لديك حساب؟" : "Don't have an account?"}{" "}
-              <Link to="/signup" className="text-primary font-bold hover:underline">
-                {language === "ar" ? "تسجيل حساب جديد" : "Sign up"}
-              </Link>
-            </p>
-          </form>
+            </form>
+          </div>
         </div>
       </main>
-
-      <CloudFooter />
     </div>
   );
 };

@@ -19,7 +19,6 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useSmartBack } from "@/hooks/use-smart-back";
 import { uploadSignupLogo } from "@/lib/signup-logo-upload";
 import CloudHeader from "@/components/cloud/CloudHeader";
-import CloudFooter from "@/components/cloud/CloudFooter";
 
 import CreditRentalSelector, { CreditPackage, CREDIT_TIERS } from "@/components/CreditRentalSelector";
 
@@ -772,8 +771,6 @@ const CollegeAdminSignup = () => {
           </Card>
         )}
       </main>
-
-      <CloudFooter />
     </div>
   );
 };

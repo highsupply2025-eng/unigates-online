@@ -13,7 +13,6 @@ import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getAuthCallbackUrl } from "@/lib/auth-redirect";
 import CloudHeader from "@/components/cloud/CloudHeader";
-import CloudFooter from "@/components/cloud/CloudFooter";
 import ugLogo from "@/assets/unigates-logo-transparent.png";
 
 const ForgotPassword = () => {
@@ -199,8 +198,6 @@ const ForgotPassword = () => {
           )}
         </div>
       </main>
-
-      <CloudFooter />
     </div>
   );
 };

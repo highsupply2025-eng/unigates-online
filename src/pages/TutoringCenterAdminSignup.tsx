@@ -4,7 +4,6 @@ import { BookOpen, Sparkles, ArrowLeft, ArrowRight, ShieldCheck } from "lucide-r
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import CloudHeader from "@/components/cloud/CloudHeader";
-import CloudFooter from "@/components/cloud/CloudFooter";
 import InstitutionRegistrationForm from "@/components/InstitutionRegistrationForm";
 
 export default function TutoringCenterAdminSignup() {
@@ -37,8 +36,6 @@ export default function TutoringCenterAdminSignup() {
         {/* The Full Form with Tutoring Center preset */}
         <InstitutionRegistrationForm initialKind="tutoring_center" showKindSelector={true} />
       </main>
-
-      <CloudFooter />
     </div>
   );
 }

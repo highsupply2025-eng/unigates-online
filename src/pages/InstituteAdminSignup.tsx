@@ -19,7 +19,6 @@ import { useSmartBack } from "@/hooks/use-smart-back";
 import { getAuthCallbackUrl } from "@/lib/auth-redirect";
 import { uploadSignupLogo } from "@/lib/signup-logo-upload";
 import CloudHeader from "@/components/cloud/CloudHeader";
-import CloudFooter from "@/components/cloud/CloudFooter";
 import CreditRentalSelector, { CREDIT_TIERS } from "@/components/CreditRentalSelector";
 
 const countryCodes = [
@@ -795,8 +794,6 @@ const InstituteAdminSignup = () => {
           </Card>
         )}
       </main>
-
-      <CloudFooter />
     </div>
   );
 };

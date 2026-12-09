@@ -20,7 +20,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 import CloudHeader from "@/components/cloud/CloudHeader";
-import CloudFooter from "@/components/cloud/CloudFooter";
 
 const COURSES_ROLES = ["personal", "student", "lecturer"];
 
@@ -262,8 +261,6 @@ const CoursesLogin = () => {
           </div>
         </div>
       </main>
-
-      <CloudFooter />
     </div>
   );
 };

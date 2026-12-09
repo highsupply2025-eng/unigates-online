@@ -35,7 +35,6 @@ import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getAuthCallbackUrl } from "@/lib/auth-redirect";
 import CloudHeader from "@/components/cloud/CloudHeader";
-import CloudFooter from "@/components/cloud/CloudFooter";
 import LecturerRevenuePolicyCard from "@/components/LecturerRevenuePolicyCard";
 
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{8,}$/;
@@ -335,7 +334,6 @@ const CoursesSignup = () => {
             </div>
           </div>
         </div>
-        <CloudFooter />
       </div>
     );
   }
@@ -827,8 +825,6 @@ const CoursesSignup = () => {
           </div>
         )}
       </main>
-
-      <CloudFooter />
     </div>
   );
 };

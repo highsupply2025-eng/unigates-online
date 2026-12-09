@@ -14,7 +14,6 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useSmartBack } from "@/hooks/use-smart-back";
 import { getAuthCallbackUrl } from "@/lib/auth-redirect";
 import CloudHeader from "@/components/cloud/CloudHeader";
-import CloudFooter from "@/components/cloud/CloudFooter";
 import InstitutionRegistrationForm, { InstitutionKind } from "@/components/InstitutionRegistrationForm";
 
 const countryCodes = [
@@ -158,6 +157,15 @@ const Signup = () => {
       ? typeFromUrl
       : null
   );
+  const [isNative, setIsNative] = useState(false);
+
+  useEffect(() => {
+    import("@capacitor/core")
+      .then(({ Capacitor }) => {
+        try { setIsNative(Capacitor.isNativePlatform()); } catch { /* ignore */ }
+      })
+      .catch(() => {});
+  }, []);
 
   // Redirect dept_invite links to the correct institution signup page
   useEffect(() => {
@@ -404,8 +412,19 @@ const Signup = () => {
   const pageTitle = isLecturer ? t.signupChoice.lecturerTitle : (language === "ar" ? "حساب شخصي" : "Personal Account");
 
   return (
-    <div className="cloud-site min-h-screen bg-background text-foreground flex flex-col font-sans" dir={dir}>
-      <CloudHeader />
+    <div className="cloud-site min-h-screen bg-gradient-to-br from-emerald-50/70 via-background to-teal-50/50 text-foreground flex flex-col font-sans" dir={dir}>
+      {isNative ? (
+        <header className="px-4 py-3 flex items-center justify-between border-b border-border/60 bg-white/80 backdrop-blur-lg sticky top-0 z-30">
+          <Button variant="ghost" size="sm" onClick={() => navigate("/")} className="gap-1.5 font-bold text-xs">
+            {isRtl ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
+            <span>{isRtl ? "رجوع" : "Back"}</span>
+          </Button>
+          <span className="font-black text-sm tracking-tight text-foreground">UNIGATES</span>
+          <div className="w-12" />
+        </header>
+      ) : (
+        <CloudHeader />
+      )}
 
       <main className="flex-1 flex items-center justify-center px-3 sm:px-6 py-6 sm:py-10 md:py-12">
         {activeInstitutionKind ? (
@@ -801,8 +820,6 @@ const Signup = () => {
           </div>
         )}
       </main>
-
-      <CloudFooter />
     </div>
   );
 };

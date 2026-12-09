@@ -2,24 +2,28 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Home, BookOpen, Radio, ClipboardList, User, LayoutDashboard,
-  Users, Calendar, Award, GraduationCap, Landmark, Bell,
+  Users, Calendar, Award, GraduationCap, Landmark, Bell, KeyRound, LogIn, FileText
 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useUserPermissions } from "@/hooks/useUserPermissions";
 import { cn } from "@/lib/utils";
 
-type Item = { to: string; labelAr: string; labelEn: string; Icon: any };
+type Item = { to: string; labelAr: string; labelEn: string; Icon: any; perm?: string };
 
 const STUDENT: Item[] = [
   { to: "/student/dashboard", labelAr: "الرئيسية", labelEn: "Home", Icon: Home },
-  { to: "/student/lectures", labelAr: "المحاضرات", labelEn: "Lectures", Icon: BookOpen },
-  { to: "/student/live", labelAr: "البث", labelEn: "Live", Icon: Radio },
-  { to: "/student/quizzes", labelAr: "الاختبارات", labelEn: "Quizzes", Icon: ClipboardList },
+  { to: "/student/lectures", labelAr: "المحاضرات", labelEn: "Lectures", Icon: BookOpen, perm: "access_lectures" },
+  { to: "/student/live", labelAr: "البث", labelEn: "Live", Icon: Radio, perm: "attend_live" },
+  { to: "/student/quizzes", labelAr: "الاختبارات", labelEn: "Quizzes", Icon: ClipboardList, perm: "take_quizzes" },
+  { to: "/student/assignments", labelAr: "التكليفات", labelEn: "Tasks", Icon: FileText, perm: "submit_assignments" },
   { to: "/profile", labelAr: "حسابي", labelEn: "Profile", Icon: User },
 ];
 
 const LECTURER: Item[] = [
   { to: "/lecturer/dashboard", labelAr: "الرئيسية", labelEn: "Home", Icon: Home },
-  { to: "/live", labelAr: "البث", labelEn: "Live", Icon: Radio },
+  { to: "/lecturer/dashboard?tab=courses", labelAr: "المحاضرات", labelEn: "Lectures", Icon: BookOpen, perm: "manage_lectures" },
+  { to: "/lecturer/dashboard?tab=live", labelAr: "البث", labelEn: "Live", Icon: Radio, perm: "live_stream" },
+  { to: "/lecturer/dashboard?tab=quizzes", labelAr: "الاختبارات", labelEn: "Quizzes", Icon: ClipboardList, perm: "create_quizzes" },
   { to: "/lecturer/profile", labelAr: "حسابي", labelEn: "Profile", Icon: User },
 ];
 
@@ -52,11 +56,9 @@ const SCHOOL_ADMIN: Item[] = [
 ];
 
 const PUBLIC_APP: Item[] = [
-  { to: "/", labelAr: "الرئيسية", labelEn: "Home", Icon: Home },
-  { to: "/university-platform", labelAr: "الجامعات", labelEn: "University", Icon: GraduationCap },
-  { to: "/school-platform", labelAr: "المدارس", labelEn: "Schools", Icon: LayoutDashboard },
-  { to: "/courses", labelAr: "الدورات", labelEn: "Courses", Icon: Award },
-  { to: "/profile", labelAr: "حسابي", labelEn: "Profile", Icon: User },
+  { to: "/login", labelAr: "دخول", labelEn: "Sign In", Icon: LogIn },
+  { to: "/invite", labelAr: "كود الدعوة", labelEn: "Invite", Icon: KeyRound },
+  { to: "/signup", labelAr: "تسجيل", labelEn: "Sign Up", Icon: GraduationCap },
 ];
 
 function pickItems(pathname: string): Item[] {
@@ -70,17 +72,19 @@ function pickItems(pathname: string): Item[] {
   return PUBLIC_APP;
 }
 
-// Routes where the bottom nav should be hidden (auth flows, immersive screens)
+// Routes where the bottom nav should be hidden (welcome screen, auth flows, immersive screens)
 const HIDDEN_PREFIXES = [
   "/login", "/signup", "/forgot-password", "/reset-password", "/auth/callback",
-  "/choose-plan", "/payment", "/stream/", "/.lovable",
+  "/choose-plan", "/payment", "/stream/", "/.lovable", "/invite",
 ];
 
 const BottomNav = () => {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const { language, dir } = useLanguage();
   const isRtl = dir === "rtl";
   const [isNative, setIsNative] = useState(false);
+  const isStudentPath = pathname.startsWith("/student");
+  const { hasPermission } = useUserPermissions(isStudentPath ? "student" : "faculty");
 
   useEffect(() => {
     import("@capacitor/core").then(({ Capacitor }) => {
@@ -88,8 +92,11 @@ const BottomNav = () => {
     }).catch(() => setIsNative(false));
   }, []);
 
-  const items = useMemo(() => pickItems(pathname), [pathname]);
-  const hidden = HIDDEN_PREFIXES.some((p) => pathname.startsWith(p));
+  const items = useMemo(() => {
+    const raw = pickItems(pathname);
+    return raw.filter((it) => !it.perm || hasPermission(it.perm)).slice(0, 5);
+  }, [pathname, hasPermission]);
+  const hidden = pathname === "/" || HIDDEN_PREFIXES.some((p) => pathname.startsWith(p));
 
   // Only show inside the native app (APK). On the web we keep the existing headers.
   if (!isNative || hidden) return null;
@@ -105,9 +112,11 @@ const BottomNav = () => {
       >
         <ul className="flex items-stretch justify-around max-w-3xl mx-auto px-1 h-16">
           {items.map((it) => {
-            const active =
-              pathname === it.to ||
-              (it.to !== "/" && pathname.startsWith(it.to + "/"));
+            const currentFull = pathname + search;
+            const active = it.to.includes("?")
+              ? currentFull === it.to
+              : (pathname === it.to && !search) ||
+                (it.to !== "/" && !it.to.includes("?") && pathname.startsWith(it.to + "/"));
             const Icon = it.Icon;
             return (
               <li key={it.to} className="flex-1">

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpLeft, ArrowUpRight, ArrowLeft, Cloud, Landmark, School, Languages, Presentation, Building2, Video, Users, FileCheck2, ShieldCheck, Palette, Layers, Check, Plus, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,6 +6,7 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/
 import CloudHeader from "@/components/cloud/CloudHeader";
 import CloudFooter from "@/components/cloud/CloudFooter";
 import CloudIllustration from "@/components/cloud/CloudIllustration";
+import NativeAppHome from "@/components/NativeAppHome";
 import SEO from "@/components/SEO";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cloudSpaces } from "@/lib/cloudSpaces";
@@ -14,6 +15,21 @@ import explainer from "@/assets/cloud-spaces-explainer.mp4.asset.json";
 
 const Index = () => {
   const { dir, isRtl } = useLanguage();
+  const [isNative, setIsNative] = useState(false);
+
+  useEffect(() => {
+    import("@capacitor/core")
+      .then(({ Capacitor }) => {
+        try {
+          if (Capacitor.isNativePlatform()) setIsNative(true);
+        } catch { /* ignore */ }
+      })
+      .catch(() => {});
+  }, []);
+
+  if (isNative) {
+    return <NativeAppHome />;
+  }
   const [selected, setSelected] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);

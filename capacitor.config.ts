@@ -6,7 +6,8 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   backgroundColor: '#0f766e',
   server: {
-    url: 'https://unigates.online',
+    androidScheme: 'https',
+    iosScheme: 'capacitor',
     cleartext: false,
   },
   android: {

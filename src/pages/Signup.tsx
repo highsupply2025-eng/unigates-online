@@ -449,17 +449,21 @@ const Signup = () => {
           <div className="max-w-5xl w-full">
             {/* Hero Badge & Title */}
             <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold mb-3 shadow-xs">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-xs font-black mb-3 shadow-xs">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>{language === "ar" ? "المنظومة التعليمية السحابية الموحدة" : "Unified Educational Cloud Platform"}</span>
+                <span>
+                  {language === "ar"
+                    ? "منصة مجانية 100% — بدون أي اشتراكات أو كريدت"
+                    : "100% Free Cloud Platform — No Subscriptions or Credits"}
+                </span>
               </div>
               <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-foreground tracking-tight mb-2.5">
-                {language === "ar" ? "تسجيل إدارة مؤسسة تعليمية سحابية" : "Register Educational Institution"}
+                {language === "ar" ? "إنشاء حساب إدارة مؤسسة تعليمية مجاناً" : "Create Free Institution Admin Account"}
               </h1>
               <p className="text-xs sm:text-sm md:text-base text-muted-foreground font-medium max-w-xl mx-auto leading-relaxed">
                 {language === "ar"
-                  ? "اختر نوع المؤسسة (كلية، معهد، مركز لغات، مركز تدريب، مدرسة، أو سنتر تعليمي) لإنشاء حساب الإدارة ورفع الوثائق والتراخيص لاعتماد مساحتكم السحابية"
-                  : "Select your institution type (College, Institute, Language Center, Training Center, School, or Tutoring Center) to create administration account"}
+                  ? "اختر نوع المؤسسة (كلية، معهد، مركز لغات، مركز تدريب، مدرسة، أو سنتر تعليمي) لإنشاء مساحتك السحابية مجاناً ورفع التراخيص لاعتماد الحساب"
+                  : "Select your institution type (College, Institute, Language Center, Training Center, School, or Tutoring Center) to create your free cloud space"}
               </p>
             </div>
 
@@ -504,39 +508,6 @@ const Signup = () => {
                   </div>
                 );
               })}
-            </div>
-
-            {/* Academic Students & Faculty Direct Invite Banner */}
-            <div className="mt-6 sm:mt-8 p-5 sm:p-6 rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
-              <div className="flex items-center gap-3.5 min-w-0 text-center sm:text-start">
-                <div className="w-11 h-11 rounded-2xl bg-primary/20 text-primary flex items-center justify-center shrink-0">
-                  <GraduationCap className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="text-sm sm:text-base font-black text-foreground">
-                    {language === "ar" ? "هل أنت طالب أو محاضر فردي في منصة الدورات؟" : "Student or Individual Lecturer in Courses?"}
-                  </h3>
-                  <p className="text-xs text-muted-foreground font-medium mt-0.5">
-                    {language === "ar"
-                      ? "يمكنك التسجيل المجاني مباشرة بحساب شخصي، أو تسجيل الدخول إن كان لديك حساب مسبق"
-                      : "Sign up directly for a free personal account, or log in if you already have one"}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
-                <Link to="/courses/signup" className="w-full sm:w-auto">
-                  <Button size="sm" variant="outline" className="w-full sm:w-auto h-10 px-4 rounded-xl font-bold text-xs border-primary/30 text-primary hover:bg-primary/10">
-                    <User className="w-3.5 h-3.5 me-1.5" />
-                    <span>{language === "ar" ? "تسجيل طالب / محاضر" : "Student / Lecturer"}</span>
-                  </Button>
-                </Link>
-                <Link to="/login" className="w-full sm:w-auto">
-                  <Button size="sm" className="w-full sm:w-auto h-10 px-5 rounded-xl font-bold text-xs bg-primary text-primary-foreground shadow-md shadow-primary/20 hover:bg-primary/90">
-                    <LogIn className="w-3.5 h-3.5 ml-1.5" />
-                    <span>{t.login}</span>
-                  </Button>
-                </Link>
-              </div>
             </div>
 
             {/* Already have an account footer */}

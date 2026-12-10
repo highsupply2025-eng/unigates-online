@@ -543,7 +543,29 @@ export default function InstitutionRegistrationForm({
   // ══════════════════════════════════════════════════════════════════
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-4xl mx-auto space-y-8" dir={dir}>
-      
+
+      {/* ── FREE PLATFORM BANNER ── */}
+      <div className="p-4 sm:p-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-start sm:items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <Sparkles className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-sm sm:text-base font-black text-foreground">
+              {isRtl ? "التسجيل في المنصة مجاني 100%" : "100% Free Platform Registration"}
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              {isRtl
+                ? "أنشئ مساحة مؤسستك السحابية بالكامل مجاناً دون أي باقات مدفوعة أو نظام كريدت."
+                : "Create your institution's cloud workspace completely free with no paid plans or credit system."}
+            </p>
+          </div>
+        </div>
+        <Badge className="bg-emerald-600 text-white border-0 font-black text-xs px-3 py-1 self-start sm:self-center shrink-0">
+          {isRtl ? "مجاني بالكامل" : "Completely Free"}
+        </Badge>
+      </div>
+
       {/* ── 1. INSTITUTION TYPE SELECTOR (THE 6 ICONS) ── */}
       {showKindSelector && (
         <div className="space-y-3.5">

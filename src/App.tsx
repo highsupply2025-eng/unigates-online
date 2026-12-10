@@ -231,8 +231,8 @@ const App = () => (
               <Route path="/courses" element={<Navigate to="/" replace />} />
               <Route path="/courses/browse" element={<Navigate to="/" replace />} />
               <Route path="/courses/catalog" element={<Navigate to="/" replace />} />
-              <Route path="/courses/login" element={<CoursesLogin />} />
-              <Route path="/courses/signup" element={<CoursesSignup />} />
+              <Route path="/courses/login" element={<Navigate to="/login" replace />} />
+              <Route path="/courses/signup" element={<Navigate to="/signup" replace />} />
               <Route path="/signup" element={<Signup />} />
               
               <Route path="/signup/:role" element={<Signup />} />
@@ -307,35 +307,35 @@ const App = () => (
               <Route path="/nasher/signup" element={<Navigate to="/nashr/signup" replace />} />
               {/* School Platform */}
               <Route path="/school-platform" element={<Navigate to="/" replace />} />
-              <Route path="/school-platform/register" element={<SchoolRegistration />} />
-              <Route path="/school-platform/login" element={<SchoolLogin />} />
-              <Route path="/school-platform/signup" element={<SchoolSignup />} />
-              <Route path="/school-registration" element={<SchoolRegistration />} />
-              <Route path="/school/login" element={<SchoolLogin />} />
-              <Route path="/school/signup" element={<SchoolSignup />} />
+              <Route path="/school-platform/register" element={<Navigate to="/signup?type=school" replace />} />
+              <Route path="/school-platform/login" element={<Navigate to="/login" replace />} />
+              <Route path="/school-platform/signup" element={<Navigate to="/signup?type=school" replace />} />
+              <Route path="/school-registration" element={<Navigate to="/signup?type=school" replace />} />
+              <Route path="/school/login" element={<Navigate to="/login" replace />} />
+              <Route path="/school/signup" element={<Navigate to="/signup?type=school" replace />} />
 
               <Route path="/school/student/dashboard" element={<SchoolStudentDashboard />} />
               <Route path="/school/teacher/dashboard" element={<SchoolTeacherDashboard />} />
               <Route path="/school/dashboard" element={<SchoolDashboard />} />
-              {/* University Platform */}
-              <Route path="/university-platform" element={<UniversityPlatform />} />
-              <Route path="/signup/college" element={<Navigate to={`/signup/college/admin${typeof window !== 'undefined' ? window.location.search : ''}`} replace />} />
-              <Route path="/signup/college/admin" element={<CollegeAdminSignup />} />
+              {/* University & Unified Cloud Spaces */}
+              <Route path="/university-platform" element={<Navigate to="/" replace />} />
+              <Route path="/signup/college" element={<Navigate to="/signup?type=college" replace />} />
+              <Route path="/signup/college/admin" element={<Navigate to="/signup?type=college" replace />} />
               <Route path="/signup/college/:role" element={<CollegeRoleSignup />} />
-              <Route path="/signup/institute" element={<Navigate to={`/signup/institute/admin${typeof window !== 'undefined' ? window.location.search : ''}`} replace />} />
-              <Route path="/signup/institute/admin" element={<InstituteAdminSignup />} />
+              <Route path="/signup/institute" element={<Navigate to="/signup?type=institute" replace />} />
+              <Route path="/signup/institute/admin" element={<Navigate to="/signup?type=institute" replace />} />
               <Route path="/signup/institute/:role" element={<InstituteRoleSignup />} />
-              <Route path="/signup/training-center" element={<Navigate to={`/signup/training-center/admin${typeof window !== 'undefined' ? window.location.search : ''}`} replace />} />
-              <Route path="/signup/training-center/admin" element={<TrainingCenterAdminSignup />} />
+              <Route path="/signup/training-center" element={<Navigate to="/signup?type=training_center" replace />} />
+              <Route path="/signup/training-center/admin" element={<Navigate to="/signup?type=training_center" replace />} />
               <Route path="/signup/training-center/:role" element={<TrainingCenterRoleSignup />} />
-              <Route path="/training-center-registration" element={<TrainingCenterRegistration />} />
-              <Route path="/signup/language-center" element={<Navigate to={`/signup/language-center/admin${typeof window !== 'undefined' ? window.location.search : ''}`} replace />} />
-              <Route path="/signup/language-center/admin" element={<LanguageCenterAdminSignup />} />
+              <Route path="/training-center-registration" element={<Navigate to="/signup?type=training_center" replace />} />
+              <Route path="/signup/language-center" element={<Navigate to="/signup?type=language_center" replace />} />
+              <Route path="/signup/language-center/admin" element={<Navigate to="/signup?type=language_center" replace />} />
               <Route path="/signup/language-center/:role" element={<LanguageCenterRoleSignup />} />
-              <Route path="/language-center-registration" element={<LanguageCenterRegistration />} />
-              <Route path="/signup/tutoring-center" element={<Navigate to={`/signup/tutoring-center/admin${typeof window !== 'undefined' ? window.location.search : ''}`} replace />} />
-              <Route path="/signup/tutoring-center/admin" element={<TutoringCenterAdminSignup />} />
-              <Route path="/signup/school/admin" element={<Navigate to="/school-registration" replace />} />
+              <Route path="/language-center-registration" element={<Navigate to="/signup?type=language_center" replace />} />
+              <Route path="/signup/tutoring-center" element={<Navigate to="/signup?type=tutoring_center" replace />} />
+              <Route path="/signup/tutoring-center/admin" element={<Navigate to="/signup?type=tutoring_center" replace />} />
+              <Route path="/signup/school/admin" element={<Navigate to="/signup?type=school" replace />} />
               <Route path="/institution/dashboard" element={<InstitutionDashboard />} />
               <Route path="/invite" element={<InvitationRegistration />} />
               <Route path="/invite/:token" element={<InvitationRegistration />} />

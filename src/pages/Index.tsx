@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpLeft, ArrowUpRight, ArrowLeft, Cloud, Landmark, School, Languages, Presentation, Building2, Video, Users, FileCheck2, ShieldCheck, Palette, Layers, Check, Plus, VolumeX } from "lucide-react";
+import { ArrowUpLeft, ArrowUpRight, ArrowLeft, Cloud, Landmark, School, Languages, Presentation, Building2, BookOpen, Video, Users, FileCheck2, ShieldCheck, Palette, Layers, Check, Plus, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import CloudHeader from "@/components/cloud/CloudHeader";
@@ -27,12 +27,14 @@ const Index = () => {
       .catch(() => {});
   }, []);
 
-  if (isNative) {
-    return <NativeAppHome />;
-  }
   const [selected, setSelected] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  if (isNative) {
+    return <NativeAppHome />;
+  }
+
   const toggleSound = () => {
     const video = videoRef.current;
     if (!video) return;
@@ -43,7 +45,7 @@ const Index = () => {
   };
   const text = (ar: string, en: string) => isRtl ? ar : en;
   const Arrow = isRtl ? ArrowUpLeft : ArrowUpRight;
-  const icons = [Landmark, Building2, School, Languages, Presentation];
+  const icons = [Landmark, Building2, School, Languages, Presentation, BookOpen];
   const space = cloudSpaces[selected];
   const features = [
     { icon: Palette, ar: "هويتك في كل تفصيلة", en: "Your identity, everywhere", arBody: "اسم مؤسستك وشعارها في واجهة تجمع مجتمعك التعليمي.", enBody: "Your institution's name and logo, bringing your learning community together." },
@@ -81,7 +83,7 @@ const Index = () => {
       <div className="cloud-audience-strip"><span>{text("مساحة لكل طموح تعليمي", "A SPACE FOR EVERY EDUCATIONAL AMBITION")}</span>{cloudSpaces.map((s, i) => { const Icon = icons[i]; return <a key={s.id} href="#spaces" onClick={() => setSelected(i)}><Icon />{isRtl ? s.ar : s.en}</a>; })}</div>
       <section id="spaces" className="cloud-section cloud-spaces-section">
         <div className="cloud-section-heading"><div><div className="cloud-eyebrow"><span className="cloud-small-line" />{text("مساحتك. على مقاس رؤيتك.", "YOUR SPACE. YOUR VISION.")}</div><h2>{text("مؤسسات مختلفة.", "Different institutions.")}<br /><span className="text-primary">{text("أفق سحابي واحد.", "One cloud horizon.")}</span></h2></div><p>{text("مهما كانت رسالتك التعليمية، امنحها مساحة رقمية تجمع فريقك ومحتواك وطلابك تحت هوية واحدة: هويتك. المساحة تؤجَّر للطلاب بالمقعد، والمقعد الواحد 120 جنيهًا.", "Whatever your educational mission, give it a digital home that connects your team, content and students under one identity: yours. Spaces are rented to students by the seat, at 120 EGP per seat.")}</p></div>
-        <div className="cloud-space-tabs" role="tablist" aria-label={text("نوع المؤسسة", "Institution type")}>{cloudSpaces.map((s, i) => { const Icon = icons[i]; return <Button key={s.id} id={`space-tab-${s.id}`} role="tab" aria-selected={selected === i} aria-controls="space-panel" tabIndex={selected === i ? 0 : -1} variant="ghost" className={selected === i ? "cloud-space-tab active" : "cloud-space-tab"} onClick={() => setSelected(i)} onKeyDown={e => { if (["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) { e.preventDefault(); const next = e.key === "Home" ? 0 : e.key === "End" ? 4 : (selected + (e.key === "ArrowRight" ? 1 : -1) + 5) % 5; setSelected(next); document.getElementById(`space-tab-${cloudSpaces[next].id}`)?.focus(); } }}><Icon />{isRtl ? s.ar : s.en}</Button>; })}</div>
+        <div className="cloud-space-tabs" role="tablist" aria-label={text("نوع المؤسسة", "Institution type")}>{cloudSpaces.map((s, i) => { const Icon = icons[i]; return <Button key={s.id} id={`space-tab-${s.id}`} role="tab" aria-selected={selected === i} aria-controls="space-panel" tabIndex={selected === i ? 0 : -1} variant="ghost" className={selected === i ? "cloud-space-tab active" : "cloud-space-tab"} onClick={() => setSelected(i)} onKeyDown={e => { if (["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) { e.preventDefault(); const total = cloudSpaces.length; const next = e.key === "Home" ? 0 : e.key === "End" ? total - 1 : (selected + (e.key === "ArrowRight" ? 1 : -1) + total) % total; setSelected(next); document.getElementById(`space-tab-${cloudSpaces[next].id}`)?.focus(); } }}><Icon />{isRtl ? s.ar : s.en}</Button>; })}</div>
         <div id="space-panel" role="tabpanel" aria-labelledby={`space-tab-${space.id}`} className="cloud-space-panel"><div className="cloud-space-copy"><span className="cloud-eyebrow text-primary">UNIGATES / {space.id.toUpperCase()}</span><h3>{text("مساحة ترتقي بـ", "A space built for ")}{isRtl ? space.ar : space.en}</h3><p>{isRtl ? space.arDetail : space.enDetail}</p><ul><li><Check />{text("واجهة تحمل اسم مؤسستك وشعارها", "An interface with your institution's name and logo")}</li><li><Check />{text("إدارة المحتوى والفريق والطلاب", "Manage your content, team and students")}</li><li><Check />{text("محاضرات وتكليفات واختبارات", "Lectures, assignments and assessments")}</li></ul><Button asChild className="cloud-primary" size="lg"><Link to={space.route}>{text("ابدأ مساحة مؤسستك", "Start your institution's space")}<Arrow /></Link></Button><p className="cloud-small-note">{text("سعر المقعد للطالب: 120 جنيهًا. طلبات المؤسسات تخضع للمراجعة والاعتماد.", "Student seat price: 120 EGP. Institution applications are reviewed before approval.")}</p></div><CloudIllustration /></div>
       </section>
       <section id="possibilities" className="cloud-section cloud-features-section"><div className="cloud-section-heading"><div><div className="cloud-eyebrow"><span className="cloud-small-line" />{text("أكثر من استضافة", "MORE THAN HOSTING")}</div><h2>{text("مساحة تعمل معك.", "A space that works with you.")}<br />{text("وتكبر مع فكرتك.", "And grows with your vision.")}</h2></div><span className="cloud-outline-mark"><Layers /></span></div><div className="cloud-feature-grid">{features.map((f, i) => <article key={f.en}><div className="cloud-feature-top"><f.icon /><span>0{i + 1}</span></div><h3>{isRtl ? f.ar : f.en}</h3><p>{isRtl ? f.arBody : f.enBody}</p></article>)}</div></section>

@@ -718,6 +718,7 @@ export const FacultyMemberForm = ({
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  const fullNameInputRef = useRef<HTMLInputElement>(null);
   const [creationMethod, setCreationMethod] = useState<"invitation" | "direct">("invitation");
 
   const [fullName, setFullName] = useState(initialData?.fullName ?? "");
@@ -1030,13 +1031,9 @@ export const FacultyMemberForm = ({
       ? isRtl
         ? "إنشاء الحساب"
         : "Create Account"
-      : creationMethod === "invitation"
-      ? isRtl
-        ? "إنشاء وتوليد كود الدعوة المؤقت"
-        : "Create & Generate Invite Code"
       : isRtl
-        ? "حفظ البيانات والتسجيل"
-        : "Save & Register");
+        ? "إنشاء الحساب وتحديد الصلاحيات"
+        : "Create Account & Set Permissions");
 
   return (
     <div dir={dir} className="min-h-screen bg-gradient-to-br from-background via-primary/5 to-primary/10 overflow-x-hidden flex flex-col">
@@ -1078,6 +1075,86 @@ export const FacultyMemberForm = ({
       {/* Main Form Content */}
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8">
         <form onSubmit={handleSubmit} className="space-y-6">
+
+          {/* Step 1: Clickable Faculty Titles Grid (Title-First Flow) */}
+          {mode === "admin-add" && !isStudent && (
+            <div className="p-5 sm:p-6 rounded-3xl border-2 border-primary/25 bg-card/85 backdrop-blur-xl shadow-lg space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/50 pb-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-primary/15 flex items-center justify-center text-primary">
+                    <Briefcase className="w-4 h-4 stroke-[2.4]" />
+                  </div>
+                  <div>
+                    <h2 className="text-sm sm:text-base font-black text-foreground">
+                      {isRtl
+                        ? "1. اختر المسمى الوظيفي أولاً للبدء في إنشاء الحساب"
+                        : "1. Choose a Faculty / Staff Title First"}
+                    </h2>
+                    <p className="text-[11px] text-muted-foreground font-medium">
+                      {isRtl
+                        ? "اضغط على أي مسمى لتعبئة بيانات الشخص وإنشاء حسابه ثم تحديد صلاحياته"
+                        : "Click any title to enter the person's details, create the account, then set permissions"}
+                    </p>
+                  </div>
+                </div>
+                {customTitle && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/15 text-primary text-xs font-black self-start sm:self-center">
+                    <Check className="w-3.5 h-3.5" />
+                    {customTitle}
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
+                {[
+                  { value: "dean", ar: "عميد / مدير", en: "Dean / Director", emoji: "🏛️" },
+                  { value: "doctor", ar: "دكتور", en: "Doctor", emoji: "🎓" },
+                  { value: "professor", ar: "أستاذ دكتور", en: "Professor", emoji: "👨‍🏫" },
+                  { value: "department_head", ar: "رئيس قسم", en: "Department Head", emoji: "🗂️" },
+                  { value: "lecturer", ar: "محاضر", en: "Lecturer", emoji: "🎤" },
+                  { value: "teacher", ar: "مدرس / معلم", en: "Teacher", emoji: "📚" },
+                  { value: "teaching_assistant", ar: "معيد / مساعد", en: "Teaching Assistant", emoji: "📝" },
+                  { value: "librarian", ar: "مدير المكتبة", en: "Librarian", emoji: "📖" },
+                  { value: "coordinator", ar: "منسق أكاديمي", en: "Coordinator", emoji: "🧭" },
+                  { value: "custom", ar: "مسمى مخصص", en: "Custom Title", emoji: "✏️" },
+                ].map((item) => {
+                  const isActive =
+                    item.value === "custom"
+                      ? role === "custom" || (role !== "" && !["dean", "doctor", "professor", "department_head", "lecturer", "teacher", "teaching_assistant", "librarian", "coordinator"].includes(role))
+                      : role === item.value;
+                  return (
+                    <button
+                      key={item.value}
+                      type="button"
+                      onClick={() => {
+                        if (item.value === "custom") {
+                          setRole("custom");
+                          setCustomTitle("");
+                        } else {
+                          handleRoleSelect(item.value);
+                          setCustomTitle(isRtl ? item.ar : item.en);
+                        }
+                        if (fullNameInputRef.current) {
+                          fullNameInputRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+                          setTimeout(() => fullNameInputRef.current?.focus(), 250);
+                        }
+                      }}
+                      className={`p-3 rounded-2xl border-2 text-center transition-all flex flex-col items-center justify-center gap-1.5 ${
+                        isActive
+                          ? "border-primary bg-primary/15 text-primary shadow-md shadow-primary/15 scale-[1.02]"
+                          : "border-border/70 bg-background/60 hover:border-primary/40 hover:bg-primary/5 text-foreground"
+                      }`}
+                    >
+                      <span className="text-xl leading-none">{item.emoji}</span>
+                      <span className="text-xs font-black leading-tight">
+                        {isRtl ? item.ar : item.en}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Creation Method Banner */}
           {mode === "admin-add" && (
@@ -1224,6 +1301,7 @@ export const FacultyMemberForm = ({
                   <span className="text-destructive font-black">*</span>
                 </Label>
                 <Input
+                  ref={fullNameInputRef}
                   className={inputCls}
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}

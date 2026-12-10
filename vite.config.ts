@@ -1,8 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
-import { componentTagger } from "lovable-tagger";
-import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
 
 // Local dev server handler for /api/cloud-sync
 function devCloudSyncPlugin() {
@@ -71,14 +69,14 @@ export default defineConfig(({ mode }) => ({
     // force a hard reload (+ Service Worker eviction) when the deployed
     // version differs from what the browser last loaded.
     __UNIGATES_BUILD_ID__: JSON.stringify(
-      process.env.LOVABLE_BUILD_ID || `${Date.now()}-${mode}`,
+      process.env.VERCEL_GIT_COMMIT_SHA ||
+        process.env.GITHUB_SHA ||
+        `${Date.now()}-${mode}`,
     ),
   },
   plugins: [
-    react(), 
+    react(),
     mode === "development" && devCloudSyncPlugin(),
-    mode === "development" && componentTagger(), 
-    mode === "development" && mcpPlugin()
   ].filter(Boolean),
   resolve: {
     alias: {

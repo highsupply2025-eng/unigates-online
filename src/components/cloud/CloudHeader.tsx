@@ -15,7 +15,6 @@ export default function CloudHeader() {
     const { data } = supabase.auth.onAuthStateChange((_event, session) => setSignedIn(Boolean(session)));
     return () => { active = false; data.subscription.unsubscribe(); };
   }, []);
-  const links = [["#spaces", "المساحات السحابية", "Cloud spaces"], ["#possibilities", "داخل مساحتك", "Your workspace"], ["#how-it-works", "كيف تبدأ؟", "How it works"], ["#questions", "الأسئلة الشائعة", "FAQs"]];
   return <header className="cloud-header">
     <Link to="/" className="cloud-brand group" aria-label="UNIGATES">
       <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white flex items-center justify-center shadow-md shadow-emerald-700/20 ring-1 ring-emerald-500/20 group-hover:scale-105 transition-transform shrink-0">
@@ -34,7 +33,6 @@ export default function CloudHeader() {
         </small>
       </div>
     </Link>
-    <nav className="hidden xl:flex items-center gap-7" aria-label={isRtl ? "القائمة الرئيسية" : "Main navigation"}>{links.map(([href, ar, en]) => <a className="cloud-nav-link" key={href} href={`/${href}`}>{isRtl ? ar : en}</a>)}</nav>
     <div className="flex items-center gap-2 sm:gap-4">
       <Button variant="ghost" size="sm" onClick={() => setLanguage(isRtl ? "en" : "ar")} aria-label={isRtl ? "Switch to English" : "التحويل للعربية"}><Globe /> <span className="hidden sm:inline">{isRtl ? "EN" : "العربية"}</span></Button>
       <Button asChild variant="ghost" className="hidden md:inline-flex"><Link to={signedIn ? "/profile" : "/login"}><UserRound />{isRtl ? (signedIn ? "حسابي" : "تسجيل الدخول") : (signedIn ? "My profile" : "Sign in")}</Link></Button>
@@ -46,8 +44,8 @@ export default function CloudHeader() {
         <span>{isRtl ? "احجز مساحتك" : "Get your space"}</span>
         <ArrowUpLeft className="w-4 h-4 shrink-0" />
       </Link>
-      <Button variant="ghost" size="icon" className="xl:hidden" aria-expanded={open} aria-label={isRtl ? "القائمة" : "Menu"} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</Button>
+      <Button variant="ghost" size="icon" className="md:hidden" aria-expanded={open} aria-label={isRtl ? "القائمة" : "Menu"} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</Button>
     </div>
-    {open && <nav className="cloud-mobile-menu" aria-label={isRtl ? "قائمة الجوال" : "Mobile menu"}>{links.map(([href, ar, en]) => <a key={href} href={`/${href}`} onClick={() => setOpen(false)}>{isRtl ? ar : en}</a>)}<Link to={signedIn ? "/profile" : "/login"} onClick={() => setOpen(false)}>{isRtl ? (signedIn ? "حسابي" : "تسجيل الدخول") : (signedIn ? "My profile" : "Sign in")}</Link><Link to="/signup" className="font-bold text-primary" onClick={() => setOpen(false)}>{isRtl ? "احجز مساحتك (تسجيل حساب)" : "Get your space (Sign up)"}</Link></nav>}
+    {open && <nav className="cloud-mobile-menu" aria-label={isRtl ? "قائمة الجوال" : "Mobile menu"}><Link to={signedIn ? "/profile" : "/login"} onClick={() => setOpen(false)}>{isRtl ? (signedIn ? "حسابي" : "تسجيل الدخول") : (signedIn ? "My profile" : "Sign in")}</Link><Link to="/signup" className="font-bold text-primary" onClick={() => setOpen(false)}>{isRtl ? "احجز مساحتك (تسجيل حساب)" : "Get your space (Sign up)"}</Link></nav>}
   </header>;
 }

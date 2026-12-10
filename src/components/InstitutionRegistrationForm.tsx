@@ -54,7 +54,7 @@ export const INSTITUTION_TYPES: InstitutionTypeOption[] = [
     icon: Landmark,
     accentColor: "text-blue-600 dark:text-blue-400",
     borderColor: "border-blue-500",
-    gradient: "from-blue-600 to-indigo-700",
+    gradient: "from-emerald-600 via-teal-600 to-cyan-700",
     bgLight: "bg-blue-50/70 dark:bg-blue-950/30",
     defaultRoleTitleAr: "عميد الكلية",
     defaultRoleTitleEn: "College Dean",
@@ -86,7 +86,7 @@ export const INSTITUTION_TYPES: InstitutionTypeOption[] = [
     icon: Languages,
     accentColor: "text-rose-600 dark:text-rose-400",
     borderColor: "border-rose-500",
-    gradient: "from-rose-600 to-pink-700",
+    gradient: "from-emerald-600 via-teal-600 to-cyan-700",
     bgLight: "bg-rose-50/70 dark:bg-rose-950/30",
     defaultRoleTitleAr: "مدير عام مركز اللغات",
     defaultRoleTitleEn: "Language Center Director",
@@ -102,7 +102,7 @@ export const INSTITUTION_TYPES: InstitutionTypeOption[] = [
     icon: Award,
     accentColor: "text-amber-600 dark:text-amber-400",
     borderColor: "border-amber-500",
-    gradient: "from-amber-600 to-orange-700",
+    gradient: "from-emerald-600 via-teal-600 to-cyan-700",
     bgLight: "bg-amber-50/70 dark:bg-amber-950/30",
     defaultRoleTitleAr: "المدير التنفيذي للتدريب",
     defaultRoleTitleEn: "Executive Training Director",
@@ -118,7 +118,7 @@ export const INSTITUTION_TYPES: InstitutionTypeOption[] = [
     icon: School,
     accentColor: "text-purple-600 dark:text-purple-400",
     borderColor: "border-purple-500",
-    gradient: "from-purple-600 to-violet-700",
+    gradient: "from-emerald-600 via-teal-600 to-cyan-700",
     bgLight: "bg-purple-50/70 dark:bg-purple-950/30",
     defaultRoleTitleAr: "مدير / ناظر المدرسة",
     defaultRoleTitleEn: "School Principal",
@@ -821,7 +821,7 @@ export default function InstitutionRegistrationForm({
       {/* ── SECTION B: LICENSES & ACCREDITATION DOCUMENTS ── */}
       <div className="p-5 sm:p-6 rounded-3xl border border-border bg-card shadow-xs space-y-5">
         <div className="flex items-center gap-2.5 pb-3 border-b border-border">
-          <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-xs">
+          <div className="w-8 h-8 rounded-xl bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-bold text-xs">
             2
           </div>
           <div>
@@ -960,7 +960,7 @@ export default function InstitutionRegistrationForm({
       {/* ── SECTION C: RESPONSIBLE ADMINISTRATOR DETAILS ── */}
       <div className="p-5 sm:p-6 rounded-3xl border border-border bg-card shadow-xs space-y-5">
         <div className="flex items-center gap-2.5 pb-3 border-b border-border">
-          <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-xs">
+          <div className="w-8 h-8 rounded-xl bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-bold text-xs">
             3
           </div>
           <div>
@@ -1193,7 +1193,7 @@ export default function InstitutionRegistrationForm({
       {/* ── SECTION E: CAPACITY & ACADEMIC METRICS ── */}
       <div className="p-5 sm:p-6 rounded-3xl border border-border bg-card shadow-xs space-y-5">
         <div className="flex items-center gap-2.5 pb-3 border-b border-border">
-          <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-xs">
+          <div className="w-8 h-8 rounded-xl bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-bold text-xs">
             5
           </div>
           <div>

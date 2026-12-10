@@ -60,10 +60,10 @@ const registrationGateways = [
     descEn: "Register college administration (Dean, Vice Deans, Dept Heads) with dedicated cloud workspace",
     icon: Landmark,
     href: "/signup/college/admin",
-    gradient: "from-blue-600 via-indigo-600 to-indigo-700",
-    shadow: "shadow-blue-500/25",
-    borderHover: "hover:border-blue-500/60 hover:shadow-blue-500/20",
-    lightBg: "bg-blue-50/50 dark:bg-blue-950/20",
+    gradient: "from-emerald-600 via-teal-600 to-cyan-700",
+    shadow: "shadow-emerald-600/25",
+    borderHover: "hover:border-emerald-500/60 hover:shadow-emerald-500/20",
+    lightBg: "bg-emerald-50/50 dark:bg-emerald-950/20",
   },
   {
     id: "institute",
@@ -75,10 +75,10 @@ const registrationGateways = [
     descEn: "Register higher institute leadership and departments with full administrative powers",
     icon: Building2,
     href: "/signup/institute/admin",
-    gradient: "from-teal-500 via-teal-600 to-emerald-700",
-    shadow: "shadow-teal-500/25",
-    borderHover: "hover:border-teal-500/60 hover:shadow-teal-500/20",
-    lightBg: "bg-teal-50/50 dark:bg-teal-950/20",
+    gradient: "from-emerald-600 via-teal-600 to-cyan-700",
+    shadow: "shadow-emerald-600/25",
+    borderHover: "hover:border-emerald-500/60 hover:shadow-emerald-500/20",
+    lightBg: "bg-emerald-50/50 dark:bg-emerald-950/20",
   },
   {
     id: "language_center",
@@ -90,10 +90,10 @@ const registrationGateways = [
     descEn: "Register accredited language center offering language tracks and IELTS/TOEFL exam prep",
     icon: Languages,
     href: "/signup/language-center/admin",
-    gradient: "from-rose-500 via-pink-600 to-red-600",
-    shadow: "shadow-rose-500/25",
-    borderHover: "hover:border-rose-500/60 hover:shadow-rose-500/20",
-    lightBg: "bg-rose-50/50 dark:bg-rose-950/20",
+    gradient: "from-emerald-600 via-teal-600 to-cyan-700",
+    shadow: "shadow-emerald-600/25",
+    borderHover: "hover:border-emerald-500/60 hover:shadow-emerald-500/20",
+    lightBg: "bg-emerald-50/50 dark:bg-emerald-950/20",
   },
   {
     id: "training_center",
@@ -105,10 +105,10 @@ const registrationGateways = [
     descEn: "Register training center & academy to launch accredited diplomas and issue certificates",
     icon: Award,
     href: "/signup/training-center/admin",
-    gradient: "from-amber-500 via-orange-600 to-yellow-600",
-    shadow: "shadow-amber-500/25",
-    borderHover: "hover:border-amber-500/60 hover:shadow-amber-500/20",
-    lightBg: "bg-amber-50/50 dark:bg-amber-950/20",
+    gradient: "from-emerald-600 via-teal-600 to-cyan-700",
+    shadow: "shadow-emerald-600/25",
+    borderHover: "hover:border-emerald-500/60 hover:shadow-emerald-500/20",
+    lightBg: "bg-emerald-50/50 dark:bg-emerald-950/20",
   },
   {
     id: "school",
@@ -120,10 +120,10 @@ const registrationGateways = [
     descEn: "Unified digital campus for school administration, teachers, classrooms, and assignments",
     icon: School,
     href: "/school-registration",
-    gradient: "from-purple-600 via-violet-600 to-indigo-700",
-    shadow: "shadow-purple-500/25",
-    borderHover: "hover:border-purple-500/60 hover:shadow-purple-500/20",
-    lightBg: "bg-purple-50/50 dark:bg-purple-950/20",
+    gradient: "from-emerald-600 via-teal-600 to-cyan-700",
+    shadow: "shadow-emerald-600/25",
+    borderHover: "hover:border-emerald-500/60 hover:shadow-emerald-500/20",
+    lightBg: "bg-emerald-50/50 dark:bg-emerald-950/20",
   },
   {
     id: "tutoring_center",
@@ -435,17 +435,17 @@ const Signup = () => {
         <CloudHeader />
       )}
 
-      <main className="flex-1 flex items-center justify-center px-3 sm:px-6 py-6 sm:py-10 md:py-12">
+      <main className="flex-1 flex items-center justify-center px-4 py-8 md:py-12">
         {activeInstitutionKind ? (
-          /* Step: Dedicated Unified Institutional Registration Form */
-          <div className="max-w-4xl w-full py-2 space-y-6">
+          /* Step 2: Dedicated Unified Institutional Registration Form */
+          <div className="max-w-4xl w-full bg-white border border-emerald-500/20 rounded-3xl shadow-2xl shadow-emerald-950/10 p-5 sm:p-8 space-y-6">
             <button
               type="button"
               onClick={() => setActiveInstitutionKind(null)}
-              className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1.5 cursor-pointer"
+              className="text-xs font-bold text-emerald-700 hover:text-emerald-800 hover:underline inline-flex items-center gap-1.5 cursor-pointer"
             >
               {isRtl ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
-              <span>{language === "ar" ? "العودة لقائمة بوابات المؤسسات التعليمية" : "Back to Institutions Gateways"}</span>
+              <span>{language === "ar" ? "العودة لقائمة المؤسسات التعليمية" : "Back to Institutions List"}</span>
             </button>
             <InstitutionRegistrationForm
               initialKind={activeInstitutionKind}
@@ -454,31 +454,72 @@ const Signup = () => {
             />
           </div>
         ) : !selectedRole ? (
-          /* Step 1: Institution Selection List */
-          <div className="max-w-2xl w-full">
-            {/* Hero Badge & Title */}
-            <div className="text-center max-w-xl mx-auto mb-6 sm:mb-8">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-xs font-black mb-3 shadow-xs">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>
-                  {language === "ar"
-                    ? "منصة مجانية 100% — بدون أي اشتراكات أو كريدت"
-                    : "100% Free Cloud Platform — No Subscriptions or Credits"}
-                </span>
+          /* Step 1: Institution Selection List (matching Login split-card design) */
+          <div className="max-w-4xl w-full bg-white border border-emerald-500/20 rounded-3xl shadow-2xl shadow-emerald-950/10 overflow-hidden grid grid-cols-1 lg:grid-cols-5">
+            {/* Brand Side Panel (Desktop) */}
+            <div className="hidden lg:flex lg:col-span-2 flex-col justify-between p-8 bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-800 text-white relative overflow-hidden">
+              <div className="absolute -top-16 -end-16 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+              <div className="absolute -bottom-20 -start-16 w-56 h-56 rounded-full bg-emerald-400/15 blur-2xl pointer-events-none" />
+
+              <div className="relative space-y-4">
+                <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-lg">
+                  <svg viewBox="0 0 40 40" className="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M7 11V21C7 25.4183 10.5817 29 15 29C19.4183 29 23 25.4183 23 21V11" stroke="currentColor" strokeWidth="3.8" strokeLinecap="round" />
+                    <path d="M33 14.5C31.2 12.3 28.5 11 25.5 11C20.2533 11 16 15.2533 16 20.5C16 25.7467 20.2533 30 25.5 30C30.1 30 33.5 26.8 33.8 22.2H26.2" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </div>
+                <div>
+                  <div dir="ltr" className="text-2xl font-black tracking-tight inline-flex items-start">
+                    <span>UNIGATES</span>
+                    <sup className="text-[10px] font-bold ms-0.5 mt-1 opacity-85">®</sup>
+                  </div>
+                  <p className="text-xs text-emerald-100/90 font-semibold mt-1">
+                    {isRtl ? "مساحة للتعليم. أفق بلا حدود." : "Space to teach. Room to grow."}
+                  </p>
+                </div>
+                <p className="text-sm text-white/90 leading-relaxed pt-2 font-medium">
+                  {isRtl
+                    ? "أنشئ مساحة تعليمية سحابية مجانية لمؤسستك، وأدر هيئة التدريس والطلاب والمحاضرات المباشرة من مكان واحد."
+                    : "Create a free cloud educational workspace for your institution, and manage faculty, students, and live classes."}
+                </p>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight mb-2">
-                {language === "ar" ? "اختر نوع المؤسسة التعليمية" : "Select Your Institution Type"}
-              </h1>
-              <p className="text-xs sm:text-sm text-muted-foreground font-medium leading-relaxed">
-                {language === "ar"
-                  ? "حدد المؤسسة من القائمة التالية (كلية، معهد، مركز لغات، مركز تدريب، مدرسة، أو سنتر تعليمي) ثم انتقل لصفحة تسجيل البيانات"
-                  : "Choose your institution from the list below and continue to the registration page"}
-              </p>
+
+              <div className="relative space-y-2.5 pt-6 border-t border-white/15 text-xs font-bold text-emerald-50">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-lime-300 shrink-0" />
+                  <span>{isRtl ? "منصة مجانية 100% للمؤسسات التعليمية" : "100% Free Cloud Platform"}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-lime-300 shrink-0" />
+                  <span>{isRtl ? "تشكيل حسابات الإدارة وأعضاء هيئة التدريس" : "Custom Admin & Faculty Accounts"}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-lime-300 shrink-0" />
+                  <span>{isRtl ? "مراجعة واعتماد سريع للوثائق والتراخيص" : "Fast License & Document Verification"}</span>
+                </div>
+              </div>
             </div>
 
-            {/* Clean List Card */}
-            <div className="rounded-3xl border border-border bg-card shadow-xl p-4 sm:p-6 space-y-3">
-              <div className="divide-y divide-border/70 rounded-2xl border border-border/80 overflow-hidden bg-background">
+            {/* Institution List Side */}
+            <div className="lg:col-span-3 p-6 sm:p-8 flex flex-col justify-center space-y-5">
+              <div className="flex flex-col items-center lg:items-start text-center lg:text-start space-y-2">
+                <div className="lg:hidden w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white flex items-center justify-center shadow-lg shadow-emerald-700/20">
+                  <svg viewBox="0 0 40 40" className="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M7 11V21C7 25.4183 10.5817 29 15 29C19.4183 29 23 25.4183 23 21V11" stroke="currentColor" strokeWidth="3.8" strokeLinecap="round" />
+                    <path d="M33 14.5C31.2 12.3 28.5 11 25.5 11C20.2533 11 16 15.2533 16 20.5C16 25.7467 20.2533 30 25.5 30C30.1 30 33.5 26.8 33.8 22.2H26.2" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </div>
+                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                  {language === "ar" ? "إنشاء حساب مؤسسة" : "Create Institution Account"}
+                </h1>
+                <p className="text-xs sm:text-sm text-slate-600 font-semibold">
+                  {language === "ar"
+                    ? "اختر نوع المؤسسة من القائمة ثم انتقل لتسجيل البيانات"
+                    : "Choose your institution from the list and continue to registration"}
+                </p>
+              </div>
+
+              <div className="divide-y divide-slate-200/80 rounded-2xl border border-slate-200 overflow-hidden bg-slate-50/40">
                 {registrationGateways.map((item) => {
                   const Icon = item.icon;
                   const isSelected = pendingInstitutionKind === item.id;
@@ -487,29 +528,29 @@ const Signup = () => {
                       key={item.id}
                       type="button"
                       onClick={() => setPendingInstitutionKind(item.id as InstitutionKind)}
-                      className={`w-full flex items-center justify-between gap-3.5 p-4 text-start transition-all cursor-pointer ${
+                      className={`w-full flex items-center justify-between gap-3 p-3.5 text-start transition-all cursor-pointer ${
                         isSelected
-                          ? "bg-primary/5 ring-1 ring-inset ring-primary/30"
-                          : "hover:bg-muted/50"
+                          ? "bg-emerald-50/90 ring-1 ring-inset ring-emerald-500/40"
+                          : "hover:bg-white bg-white/70"
                       }`}
                     >
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <div className={`w-11 h-11 rounded-2xl bg-gradient-to-br ${item.gradient} ${item.shadow} flex items-center justify-center text-white shrink-0 shadow-md`}>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 shadow-md shadow-emerald-600/20 flex items-center justify-center text-white shrink-0">
                           <Icon className="w-5 h-5" />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-sm sm:text-base font-black text-foreground truncate">
+                          <div className="text-sm font-black text-slate-900 truncate">
                             {language === "ar" ? item.labelAr : item.labelEn}
                           </div>
-                          <div className="text-xs text-muted-foreground font-medium line-clamp-1 mt-0.5">
+                          <div className="text-[11px] text-slate-500 font-medium line-clamp-1">
                             {language === "ar" ? item.descAr : item.descEn}
                           </div>
                         </div>
                       </div>
-                      <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
-                        isSelected ? "border-primary bg-primary text-white" : "border-muted-foreground/30"
+                      <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                        isSelected ? "border-emerald-600 bg-emerald-600 text-white" : "border-slate-300"
                       }`}>
-                        {isSelected && <CheckCircle2 className="w-4 h-4" />}
+                        {isSelected && <CheckCircle2 className="w-3.5 h-3.5" />}
                       </div>
                     </button>
                   );
@@ -520,21 +561,20 @@ const Signup = () => {
                 type="button"
                 size="lg"
                 onClick={() => setActiveInstitutionKind(pendingInstitutionKind)}
-                className="w-full h-12 rounded-2xl font-black text-sm sm:text-base gap-2 shadow-lg shadow-primary/20 mt-2"
+                className="w-full h-12 rounded-xl font-black text-sm sm:text-base bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 hover:from-emerald-700 hover:via-teal-700 hover:to-cyan-800 text-white shadow-lg shadow-emerald-700/20 gap-2"
               >
                 <span>{language === "ar" ? "متابعة لصفحة تسجيل البيانات" : "Continue to Registration Form"}</span>
                 {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
               </Button>
-            </div>
 
-            {/* Already have an account footer */}
-            <div className="mt-8 text-center">
-              <p className="text-xs sm:text-sm text-muted-foreground font-medium">
-                {language === "ar" ? "لديك حساب بالفعل على منصة UNIGATES؟" : "Already registered on UNIGATES?"}{" "}
-                <Link to="/login" className="text-primary font-black hover:underline inline-flex items-center gap-1">
-                  <span>{t.login}</span>
-                </Link>
-              </p>
+              <div className="pt-2 border-t border-slate-100 text-center">
+                <p className="text-xs sm:text-sm text-slate-600 font-semibold">
+                  {language === "ar" ? "لديك حساب بالفعل على منصة UNIGATES؟" : "Already registered on UNIGATES?"}{" "}
+                  <Link to="/login" className="text-emerald-700 font-black hover:underline inline-flex items-center gap-1">
+                    <span>{t.login}</span>
+                  </Link>
+                </p>
+              </div>
             </div>
           </div>
         ) : !submitted ? (

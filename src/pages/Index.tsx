@@ -65,7 +65,21 @@ const Index = () => {
       }
     };
     window.addEventListener("pointerdown", onFirstGesture, { passive: true });
-    return () => {
+    useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const syncTrack = () => {
+      const track = video.textTracks?.[0];
+      if (track) {
+        track.mode = isRtl ? "hidden" : "showing";
+      }
+    };
+    syncTrack();
+    video.addEventListener("loadedmetadata", syncTrack);
+    return () => video.removeEventListener("loadedmetadata", syncTrack);
+  }, [isRtl]);
+
+  return () => {
       observer.disconnect();
       window.removeEventListener("pointerdown", onFirstGesture);
     };
@@ -111,7 +125,9 @@ const Index = () => {
             }
           }}
         >
-          <video ref={videoRef} autoPlay muted loop playsInline preload="auto" poster={campus} className="cloud-explainer-video" src={explainer.url} aria-label={text("شرح تأجير المساحات التعليمية السحابية من UNIGATES", "UNIGATES cloud educational workspace explainer")} />
+          <video ref={videoRef} autoPlay muted loop playsInline preload="auto" poster={campus} className="cloud-explainer-video" src={explainer.url} aria-label={text("شرح تأجير المساحات التعليمية السحابية من UNIGATES", "UNIGATES cloud educational workspace explainer")}>
+            <track kind="subtitles" src="/videos/unigates-cloud-spaces-explainer.en.vtt" srcLang="en" label="English" default={!isRtl} />
+          </video>
         </div>
       </section>
       <div className="cloud-audience-strip"><span>{text("مساحة لكل طموح تعليمي", "A SPACE FOR EVERY EDUCATIONAL AMBITION")}</span>{cloudSpaces.map((s, i) => { const Icon = icons[i]; return <a key={s.id} href="#spaces" onClick={() => setSelected(i)}><Icon />{isRtl ? s.ar : s.en}</a>; })}</div>

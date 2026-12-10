@@ -4,7 +4,7 @@ import {
   Landmark, Building2, Languages, Award, School, BookOpen,
   Upload, FileText, CheckCircle2, ShieldCheck, Eye, EyeOff,
   Loader2, Sparkles, MapPin, Users, Phone, Mail, FileCheck,
-  AlertCircle, ExternalLink, ArrowLeft, ArrowRight, ImagePlus, X, Globe, Lock
+  AlertCircle, ExternalLink, ArrowLeft, ArrowRight, ImagePlus, X, Globe, Lock, Send
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

@@ -65,7 +65,13 @@ const Index = () => {
       }
     };
     window.addEventListener("pointerdown", onFirstGesture, { passive: true });
-    useEffect(() => {
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("pointerdown", onFirstGesture);
+    };
+  }, [isNative]);
+
+  useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
     const syncTrack = () => {
@@ -78,12 +84,6 @@ const Index = () => {
     video.addEventListener("loadedmetadata", syncTrack);
     return () => video.removeEventListener("loadedmetadata", syncTrack);
   }, [isRtl]);
-
-  return () => {
-      observer.disconnect();
-      window.removeEventListener("pointerdown", onFirstGesture);
-    };
-  }, [isNative]);
 
   if (isNative) {
     return <NativeAppHome />;

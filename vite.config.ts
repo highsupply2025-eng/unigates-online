@@ -94,6 +94,7 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
+    emptyOutDir: true,
     target: "es2020",
     cssCodeSplit: true,
     sourcemap: false,

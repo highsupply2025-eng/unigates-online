@@ -157,6 +157,7 @@ const Signup = () => {
       ? typeFromUrl
       : null
   );
+  const [pendingInstitutionKind, setPendingInstitutionKind] = useState<InstitutionKind>("college");
 
   useEffect(() => {
     if (typeFromUrl && ["college", "institute", "language_center", "training_center", "school", "tutoring_center"].includes(typeFromUrl)) {
@@ -449,14 +450,14 @@ const Signup = () => {
             <InstitutionRegistrationForm
               initialKind={activeInstitutionKind}
               onKindChange={setActiveInstitutionKind}
-              showKindSelector={true}
+              showKindSelector={false}
             />
           </div>
         ) : !selectedRole ? (
-          /* Step 1: The 6 Institution Gateways */
-          <div className="max-w-5xl w-full">
+          /* Step 1: Institution Selection List */
+          <div className="max-w-2xl w-full">
             {/* Hero Badge & Title */}
-            <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+            <div className="text-center max-w-xl mx-auto mb-6 sm:mb-8">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-xs font-black mb-3 shadow-xs">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>
@@ -465,57 +466,65 @@ const Signup = () => {
                     : "100% Free Cloud Platform — No Subscriptions or Credits"}
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-foreground tracking-tight mb-2.5">
-                {language === "ar" ? "إنشاء حساب إدارة مؤسسة تعليمية مجاناً" : "Create Free Institution Admin Account"}
+              <h1 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight mb-2">
+                {language === "ar" ? "اختر نوع المؤسسة التعليمية" : "Select Your Institution Type"}
               </h1>
-              <p className="text-xs sm:text-sm md:text-base text-muted-foreground font-medium max-w-xl mx-auto leading-relaxed">
+              <p className="text-xs sm:text-sm text-muted-foreground font-medium leading-relaxed">
                 {language === "ar"
-                  ? "اختر نوع المؤسسة (كلية، معهد، مركز لغات، مركز تدريب، مدرسة، أو سنتر تعليمي) لإنشاء مساحتك السحابية مجاناً ورفع التراخيص لاعتماد الحساب"
-                  : "Select your institution type (College, Institute, Language Center, Training Center, School, or Tutoring Center) to create your free cloud space"}
+                  ? "حدد المؤسسة من القائمة التالية (كلية، معهد، مركز لغات، مركز تدريب، مدرسة، أو سنتر تعليمي) ثم انتقل لصفحة تسجيل البيانات"
+                  : "Choose your institution from the list below and continue to the registration page"}
               </p>
             </div>
 
-            {/* Grid of the 6 Registration Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 max-w-5xl mx-auto">
-              {registrationGateways.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.id}
-                    onClick={() => setActiveInstitutionKind(item.id as InstitutionKind)}
-                    className={`group relative flex flex-col justify-between p-5 sm:p-6 rounded-3xl border-2 border-border/80 bg-card hover:bg-card/90 shadow-md ${item.borderHover} transition-all duration-300 overflow-hidden hover:-translate-y-1 cursor-pointer`}
-                  >
-                    <div className="space-y-4">
-                      {/* Top Row: Icon + Badge */}
-                      <div className="flex items-center justify-between gap-2">
-                        <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br ${item.gradient} ${item.shadow} flex items-center justify-center text-white shadow-lg group-hover:scale-110 group-hover:rotate-1 transition-transform duration-300`}>
-                          <Icon className="w-6 h-6 sm:w-7 sm:h-7" />
+            {/* Clean List Card */}
+            <div className="rounded-3xl border border-border bg-card shadow-xl p-4 sm:p-6 space-y-3">
+              <div className="divide-y divide-border/70 rounded-2xl border border-border/80 overflow-hidden bg-background">
+                {registrationGateways.map((item) => {
+                  const Icon = item.icon;
+                  const isSelected = pendingInstitutionKind === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setPendingInstitutionKind(item.id as InstitutionKind)}
+                      className={`w-full flex items-center justify-between gap-3.5 p-4 text-start transition-all cursor-pointer ${
+                        isSelected
+                          ? "bg-primary/5 ring-1 ring-inset ring-primary/30"
+                          : "hover:bg-muted/50"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className={`w-11 h-11 rounded-2xl bg-gradient-to-br ${item.gradient} ${item.shadow} flex items-center justify-center text-white shrink-0 shadow-md`}>
+                          <Icon className="w-5 h-5" />
                         </div>
-                        <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-muted text-muted-foreground border border-border/60">
-                          {language === "ar" ? item.badgeAr : item.badgeEn}
-                        </span>
+                        <div className="min-w-0">
+                          <div className="text-sm sm:text-base font-black text-foreground truncate">
+                            {language === "ar" ? item.labelAr : item.labelEn}
+                          </div>
+                          <div className="text-xs text-muted-foreground font-medium line-clamp-1 mt-0.5">
+                            {language === "ar" ? item.descAr : item.descEn}
+                          </div>
+                        </div>
                       </div>
-
-                      {/* Title & Description */}
-                      <div>
-                        <h2 className="text-base sm:text-lg font-black text-foreground group-hover:text-primary transition-colors flex items-center gap-1.5">
-                          <span>{language === "ar" ? item.labelAr : item.labelEn}</span>
-                          <ArrowUpRight className="w-4 h-4 opacity-0 -translate-x-1 translate-y-1 group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0 transition-all text-primary" />
-                        </h2>
-                        <p className="text-xs text-muted-foreground font-medium mt-1.5 leading-relaxed line-clamp-2">
-                          {language === "ar" ? item.descAr : item.descEn}
-                        </p>
+                      <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                        isSelected ? "border-primary bg-primary text-white" : "border-muted-foreground/30"
+                      }`}>
+                        {isSelected && <CheckCircle2 className="w-4 h-4" />}
                       </div>
-                    </div>
+                    </button>
+                  );
+                })}
+              </div>
 
-                    {/* Bottom Action Hint */}
-                    <div className="mt-5 pt-3.5 border-t border-border/60 flex items-center justify-between text-xs font-bold text-primary">
-                      <span>{language === "ar" ? "ابدأ التسجيل وإرفاق الأوراق" : "Start Registration & Attach Docs"}</span>
-                      {isRtl ? <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" /> : <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />}
-                    </div>
-                  </div>
-                );
-              })}
+              <Button
+                type="button"
+                size="lg"
+                onClick={() => setActiveInstitutionKind(pendingInstitutionKind)}
+                className="w-full h-12 rounded-2xl font-black text-sm sm:text-base gap-2 shadow-lg shadow-primary/20 mt-2"
+              >
+                <span>{language === "ar" ? "متابعة لصفحة تسجيل البيانات" : "Continue to Registration Form"}</span>
+                {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
+              </Button>
             </div>
 
             {/* Already have an account footer */}

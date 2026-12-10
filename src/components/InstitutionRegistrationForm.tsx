@@ -186,6 +186,10 @@ export default function InstitutionRegistrationForm({
   const [websiteUrl, setWebsiteUrl] = useState("");
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [placePhotoFile, setPlacePhotoFile] = useState<File | null>(null);
+  const [placePhotoPreview, setPlacePhotoPreview] = useState<string | null>(null);
+  const [studyMode, setStudyMode] = useState<"in_person" | "online" | "hybrid">("hybrid");
+  const [whatsappPhone, setWhatsappPhone] = useState("");
 
   // Licenses & Official Documents
   const [licenseNumber, setLicenseNumber] = useState("");
@@ -242,6 +246,16 @@ export default function InstitutionRegistrationForm({
     }
   };
 
+  const instNameLabels: Record<InstitutionKind, { ar: string; en: string; leaderAr: string; leaderEn: string }> = {
+    college: { ar: "اسم الكلية", en: "College Name", leaderAr: "اسم عميد الكلية", leaderEn: "College Dean Name" },
+    institute: { ar: "اسم المعهد", en: "Institute Name", leaderAr: "اسم مدير / عميد المعهد", leaderEn: "Institute Director Name" },
+    language_center: { ar: "اسم مركز اللغات", en: "Language Center Name", leaderAr: "اسم مدير مركز اللغات", leaderEn: "Language Center Director Name" },
+    training_center: { ar: "اسم مركز التدريب", en: "Training Center Name", leaderAr: "اسم مدير مركز التدريب", leaderEn: "Training Center Director Name" },
+    school: { ar: "اسم المدرسة", en: "School Name", leaderAr: "اسم مدير المدرسة", leaderEn: "School Principal Name" },
+    tutoring_center: { ar: "اسم السنتر التعليمي", en: "Tutoring Center Name", leaderAr: "اسم مدير السنتر التعليمي", leaderEn: "Tutoring Center Director Name" },
+  };
+  const activeLabels = instNameLabels[selectedKind] || instNameLabels.college;
+
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -255,6 +269,21 @@ export default function InstitutionRegistrationForm({
     }
     setLogoFile(file);
     setLogoPreview(URL.createObjectURL(file));
+  };
+
+  const handlePlacePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) {
+      toast({
+        title: isRtl ? "حجم الملف كبير" : "File too large",
+        description: isRtl ? "صورة المكان يجب ألا تتجاوز 8 ميجابايت" : "Place photo must be under 8MB",
+        variant: "destructive",
+      });
+      return;
+    }
+    setPlacePhotoFile(file);
+    setPlacePhotoPreview(URL.createObjectURL(file));
   };
 
   const handleDocumentPick = (file: File | undefined, setter: (f: File | null) => void, fieldLabel: string) => {
@@ -318,21 +347,29 @@ export default function InstitutionRegistrationForm({
 
     setLoading(true);
     try {
-      // 1. Upload logo if provided
+      // 1. Upload logo & place photo if provided
       let logoUrl: string | null = null;
+      let placePhotoUrl: string | null = null;
+      const kindMap: Record<InstitutionKind, "college" | "institute" | "language_center" | "training_center"> = {
+        college: "college",
+        institute: "institute",
+        language_center: "language_center",
+        training_center: "training_center",
+        school: "college",
+        tutoring_center: "training_center",
+      };
       if (logoFile) {
         try {
-          const kindMap: Record<InstitutionKind, "college" | "institute" | "language_center" | "training_center"> = {
-            college: "college",
-            institute: "institute",
-            language_center: "language_center",
-            training_center: "training_center",
-            school: "college",
-            tutoring_center: "training_center",
-          };
           logoUrl = await uploadSignupLogo(kindMap[selectedKind], logoFile);
         } catch (uploadErr) {
           console.warn("Logo upload failed, continuing with registration:", uploadErr);
+        }
+      }
+      if (placePhotoFile) {
+        try {
+          placePhotoUrl = await uploadSignupLogo(kindMap[selectedKind], placePhotoFile);
+        } catch (uploadErr) {
+          console.warn("Place photo upload failed, continuing with registration:", uploadErr);
         }
       }
 
@@ -364,6 +401,9 @@ export default function InstitutionRegistrationForm({
         parentOrganization ? `• التبعية / الجامعة: ${parentOrganization}` : null,
         desiredSubdomain ? `• النطاق المطلوب: ${desiredSubdomain}.unigates.online` : null,
         websiteUrl ? `• الموقع الإلكتروني: ${websiteUrl}` : null,
+        placePhotoUrl ? `• صورة المكان: ${placePhotoUrl}` : (placePhotoFile ? `• صورة المكان المرفقة: ${placePhotoFile.name}` : null),
+        `• نظام الدراسة: ${studyMode === "in_person" ? "حضوري" : studyMode === "online" ? "عن بُعد (أونلاين)" : "مدمج (حضوري + أونلاين)"}`,
+        whatsappPhone ? `• رقم الواتساب: ${countryCode}${whatsappPhone}` : null,
         ``,
         `═══ التراخيص والوثائق الرسمية ═══`,
         `• رقم الترخيص / السجل: ${licenseNumber}`,
@@ -661,11 +701,11 @@ export default function InstitutionRegistrationForm({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label className="text-xs font-bold text-foreground">
-              {isRtl ? `اسم ${currentOption.labelAr} الرسمي بالكامل` : "Official Institution Name"} <span className="text-destructive">*</span>
+              {isRtl ? activeLabels.ar : activeLabels.en} <span className="text-destructive">*</span>
             </Label>
             <Input
               required
-              placeholder={isRtl ? `مثال: ${currentOption.labelAr} الحديثة للعلوم والتكنولوجيا` : "e.g. Modern College of Science"}
+              placeholder={isRtl ? `أدخل ${activeLabels.ar} الرسمي` : `Enter ${activeLabels.en}`}
               value={institutionName}
               onChange={(e) => setInstitutionName(e.target.value)}
               className="h-11 rounded-xl bg-background border-border"
@@ -716,35 +756,64 @@ export default function InstitutionRegistrationForm({
           </div>
         </div>
 
-        {/* Logo Upload */}
-        <div className="space-y-1.5 pt-2">
-          <Label className="text-xs font-bold text-foreground block">
-            {isRtl ? "شعار المؤسسة الرسمي (Logo)" : "Official Institution Logo"}
-          </Label>
-          <div className="flex items-center gap-4 flex-wrap">
-            {logoPreview ? (
-              <div className="relative w-20 h-20 rounded-2xl border-2 border-primary/30 p-1.5 bg-background flex items-center justify-center overflow-hidden group">
-                <img src={logoPreview} alt="Logo Preview" className="w-full h-full object-contain" />
-                <button
-                  type="button"
-                  onClick={() => { setLogoFile(null); setLogoPreview(null); }}
-                  className="absolute inset-0 bg-black/60 text-white opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-            ) : (
-              <label className="flex flex-col items-center justify-center w-full sm:w-auto sm:min-w-[240px] h-20 px-4 rounded-2xl border-2 border-dashed border-border hover:border-primary/50 bg-muted/30 cursor-pointer transition-colors">
-                <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground group-hover:text-primary">
-                  <ImagePlus className="w-5 h-5 text-primary" />
-                  <span>{isRtl ? "انقر لاختيار الشعار (PNG / JPG)" : "Upload Logo (PNG / JPG)"}</span>
+        {/* Logo & Place Photo Upload */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
+          {/* Official Logo */}
+          <div className="space-y-1.5">
+            <Label className="text-xs font-bold text-foreground block">
+              {isRtl ? "شعار المؤسسة الرسمي (Logo)" : "Official Institution Logo"}
+            </Label>
+            <div className="flex items-center gap-4 flex-wrap">
+              {logoPreview ? (
+                <div className="relative w-20 h-20 rounded-2xl border-2 border-primary/30 p-1.5 bg-background flex items-center justify-center overflow-hidden group">
+                  <img src={logoPreview} alt="Logo Preview" className="w-full h-full object-contain" />
+                  <button
+                    type="button"
+                    onClick={() => { setLogoFile(null); setLogoPreview(null); }}
+                    className="absolute inset-0 bg-black/60 text-white opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
                 </div>
-                <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
-              </label>
-            )}
-            <span className="text-[11px] text-muted-foreground">
-              {isRtl ? "يُفضّل صورة شفافة مربعة بأبعاد 500x500 بكسل وبحجم أقل من 5 ميجابايت." : "Preferred transparent PNG, 500x500 px, max 5MB."}
-            </span>
+              ) : (
+                <label className="flex flex-col items-center justify-center w-full h-24 px-4 rounded-2xl border-2 border-dashed border-border hover:border-primary/50 bg-muted/30 cursor-pointer transition-colors">
+                  <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
+                    <ImagePlus className="w-5 h-5 text-primary" />
+                    <span>{isRtl ? "انقر لاختيار الشعار (PNG / JPG)" : "Upload Logo (PNG / JPG)"}</span>
+                  </div>
+                  <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
+                </label>
+              )}
+            </div>
+          </div>
+
+          {/* Place / Building Photo */}
+          <div className="space-y-1.5">
+            <Label className="text-xs font-bold text-foreground block">
+              {isRtl ? "صورة للمكان (مقر الكلية / المعهد / المركز)" : "Place / Campus Photo"}
+            </Label>
+            <div className="flex items-center gap-4 flex-wrap">
+              {placePhotoPreview ? (
+                <div className="relative w-32 h-24 rounded-2xl border-2 border-primary/30 bg-background flex items-center justify-center overflow-hidden group">
+                  <img src={placePhotoPreview} alt="Place Preview" className="w-full h-full object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => { setPlacePhotoFile(null); setPlacePhotoPreview(null); }}
+                    className="absolute inset-0 bg-black/60 text-white opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+              ) : (
+                <label className="flex flex-col items-center justify-center w-full h-24 px-4 rounded-2xl border-2 border-dashed border-border hover:border-primary/50 bg-muted/30 cursor-pointer transition-colors">
+                  <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
+                    <ImagePlus className="w-5 h-5 text-emerald-600" />
+                    <span>{isRtl ? "انقر لرفع صورة واضحة للمكان / المقر" : "Upload Campus / Building Photo"}</span>
+                  </div>
+                  <input type="file" accept="image/*" onChange={handlePlacePhotoUpload} className="hidden" />
+                </label>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -907,11 +976,11 @@ export default function InstitutionRegistrationForm({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label className="text-xs font-bold text-foreground">
-              {isRtl ? "الاسم الرباعي للشخص المسؤول" : "Administrator Full Name"} <span className="text-destructive">*</span>
+              {isRtl ? activeLabels.leaderAr : activeLabels.leaderEn} <span className="text-destructive">*</span>
             </Label>
             <Input
               required
-              placeholder={isRtl ? "مثال: د. عبد الله بن محمد الأحمد" : "Full legal name"}
+              placeholder={isRtl ? `أدخل ${activeLabels.leaderAr}` : `Enter ${activeLabels.leaderEn}`}
               value={managerName}
               onChange={(e) => setManagerName(e.target.value)}
               className="h-11 rounded-xl bg-background border-border"
@@ -962,7 +1031,7 @@ export default function InstitutionRegistrationForm({
 
           <div className="space-y-1.5">
             <Label className="text-xs font-bold text-foreground">
-              {isRtl ? "رقم الهاتف المباشر للمسؤول (للتواصل والتحقق)" : "Direct Mobile Number"} <span className="text-destructive">*</span>
+              {isRtl ? "رقم الهاتف" : "Phone Number"} <span className="text-destructive">*</span>
             </Label>
             <div className="flex gap-2" dir="ltr">
               <Select value={countryCode} onValueChange={setCountryCode}>
@@ -1140,7 +1209,7 @@ export default function InstitutionRegistrationForm({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="space-y-1.5">
             <Label className="text-xs font-bold text-foreground">
-              {isRtl ? "إجمالي عدد الطلاب (المتوقع أو الحالي)" : "Total Student Body"} <span className="text-destructive">*</span>
+              {isRtl ? "عدد الطلاب التقريبي" : "Approximate Student Count"} <span className="text-destructive">*</span>
             </Label>
             <Input
               type="number"
@@ -1177,6 +1246,38 @@ export default function InstitutionRegistrationForm({
               value={departmentsCount}
               onChange={(e) => setDepartmentsCount(e.target.value)}
               className="h-11 rounded-xl bg-background border-border text-xs font-bold font-mono"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <Label className="text-xs font-bold text-foreground">
+              {isRtl ? "نظام الدراسة المتبع" : "Study Mode"}
+            </Label>
+            <Select value={studyMode} onValueChange={(v: any) => setStudyMode(v)}>
+              <SelectTrigger className="h-11 rounded-xl bg-background border-border text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="rounded-xl">
+                <SelectItem value="hybrid">{isRtl ? "مدمج (حضوري + أونلاين)" : "Hybrid (In-person + Online)"}</SelectItem>
+                <SelectItem value="in_person">{isRtl ? "حضوري داخل المقر" : "In-person Only"}</SelectItem>
+                <SelectItem value="online">{isRtl ? "عن بُعد بالكامل (أونلاين)" : "100% Online"}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label className="text-xs font-bold text-foreground">
+              {isRtl ? "رقم الواتساب للتواصل السريع (اختياري)" : "WhatsApp Number (Optional)"}
+            </Label>
+            <Input
+              type="tel"
+              value={whatsappPhone}
+              onChange={(e) => setWhatsappPhone(e.target.value)}
+              placeholder={isRtl ? "مثال: 010XXXXXXXX" : "WhatsApp number"}
+              className="h-11 rounded-xl bg-background border-border text-xs font-mono font-bold"
+              dir="ltr"
             />
           </div>
         </div>

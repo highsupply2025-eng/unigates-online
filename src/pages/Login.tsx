@@ -11,7 +11,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 import CloudHeader from "@/components/cloud/CloudHeader";
-import ugLogo from "@/assets/unigates-logo-transparent.png";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -539,22 +538,69 @@ const Login = () => {
       )}
 
       {/* Main Login Hub Content */}
-      <main className="flex-1 flex items-center justify-center px-4 py-10 md:py-16">
-        <div className="max-w-md w-full bg-white border-2 border-emerald-500/15 rounded-3xl shadow-2xl shadow-emerald-950/5 overflow-hidden">
-          <div className="h-2 bg-gradient-to-r from-emerald-500 via-teal-600 to-indigo-600" />
-          <div className="p-6 sm:p-8 space-y-6">
+      <main className="flex-1 flex items-center justify-center px-4 py-8 md:py-14">
+        <div className="max-w-4xl w-full bg-white border border-emerald-500/20 rounded-3xl shadow-2xl shadow-emerald-950/10 overflow-hidden grid grid-cols-1 lg:grid-cols-5">
+          {/* Brand Side Panel (Desktop) */}
+          <div className="hidden lg:flex lg:col-span-2 flex-col justify-between p-8 bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-800 text-white relative overflow-hidden">
+            <div className="absolute -top-16 -end-16 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+            <div className="absolute -bottom-20 -start-16 w-56 h-56 rounded-full bg-emerald-400/15 blur-2xl pointer-events-none" />
+
+            <div className="relative space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-lg">
+                <svg viewBox="0 0 40 40" className="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="M7 11V21C7 25.4183 10.5817 29 15 29C19.4183 29 23 25.4183 23 21V11" stroke="currentColor" strokeWidth="3.8" strokeLinecap="round" />
+                  <path d="M33 14.5C31.2 12.3 28.5 11 25.5 11C20.2533 11 16 15.2533 16 20.5C16 25.7467 20.2533 30 25.5 30C30.1 30 33.5 26.8 33.8 22.2H26.2" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+              <div>
+                <div dir="ltr" className="text-2xl font-black tracking-tight inline-flex items-start">
+                  <span>UNIGATES</span>
+                  <sup className="text-[10px] font-bold ms-0.5 mt-1 opacity-85">®</sup>
+                </div>
+                <p className="text-xs text-emerald-100/90 font-semibold mt-1">
+                  {isRtl ? "مساحة للتعليم. أفق بلا حدود." : "Space to teach. Room to grow."}
+                </p>
+              </div>
+              <p className="text-sm text-white/90 leading-relaxed pt-2 font-medium">
+                {isRtl
+                  ? "ادخل إلى مساحتك التعليمية السحابية لإدارة المؤسسة، أعضاء هيئة التدريس، الطلاب، والمحاضرات المباشرة من مكان واحد."
+                  : "Sign in to your cloud educational workspace to manage your institution, faculty, students, and live classes."}
+              </p>
+            </div>
+
+            <div className="relative space-y-2.5 pt-6 border-t border-white/15 text-xs font-bold text-emerald-50">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-lime-300 shrink-0" />
+                <span>{isRtl ? "منصة مجانية 100% للمؤسسات التعليمية" : "100% Free Cloud Platform"}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-lime-300 shrink-0" />
+                <span>{isRtl ? "بوابة موحدة للإدارة والمعلمين والطلاب" : "Unified Portal for Admins, Faculty & Students"}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-lime-300 shrink-0" />
+                <span>{isRtl ? "صلاحيات مخصصة وكود دعوة لمرة واحدة" : "Custom Permissions & One-Time Invite Codes"}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Login Form Side */}
+          <div className="lg:col-span-3 p-6 sm:p-10 flex flex-col justify-center">
             <form onSubmit={handleLogin} className="space-y-5">
               {/* Brand Logo & Title */}
-              <div className="flex flex-col items-center text-center space-y-3">
-                <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center p-2.5 shadow-sm">
-                  <img src={ugLogo} alt="UNIGATES" className="w-full h-full object-contain" />
+              <div className="flex flex-col items-center lg:items-start text-center lg:text-start space-y-2.5">
+                <div className="lg:hidden w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white flex items-center justify-center shadow-lg shadow-emerald-700/20">
+                  <svg viewBox="0 0 40 40" className="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M7 11V21C7 25.4183 10.5817 29 15 29C19.4183 29 23 25.4183 23 21V11" stroke="currentColor" strokeWidth="3.8" strokeLinecap="round" />
+                    <path d="M33 14.5C31.2 12.3 28.5 11 25.5 11C20.2533 11 16 15.2533 16 20.5C16 25.7467 20.2533 30 25.5 30C30.1 30 33.5 26.8 33.8 22.2H26.2" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </div>
 
                 <div>
-                  <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+                  <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                     {t.loginPage.title}
                   </h1>
-                  <p className="text-xs text-slate-500 font-medium mt-1">
+                  <p className="text-xs sm:text-sm text-slate-600 font-semibold mt-1">
                     {t.loginPage.subtitle}
                   </p>
                 </div>
@@ -564,7 +610,7 @@ const Login = () => {
               <div className="space-y-4 pt-1">
                 {/* Email Address Field */}
                 <div className="space-y-1.5 text-start">
-                  <Label htmlFor="login-email" className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                  <Label htmlFor="login-email" className="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5">
                     <Mail className="w-3.5 h-3.5 text-emerald-600" />
                     <span>{isRtl ? "البريد الإلكتروني" : "Email Address"}</span>
                   </Label>
@@ -579,7 +625,7 @@ const Login = () => {
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder={t.loginPage.emailPlaceholder || "name@example.com"}
                       dir="ltr"
-                      className="h-12 ps-10 pe-3 text-sm bg-slate-50/70 border-slate-200 text-slate-900 placeholder:text-slate-400 rounded-xl focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 transition-all"
+                      className="h-12 ps-10 pe-3 text-sm bg-slate-50/80 border-slate-200 text-slate-900 placeholder:text-slate-400 rounded-xl focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 transition-all"
                       required
                       autoComplete="email"
                     />
@@ -589,14 +635,14 @@ const Login = () => {
                 {/* Password Field */}
                 <div className="space-y-1.5 text-start">
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="login-password" className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                    <Label htmlFor="login-password" className="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5">
                       <Lock className="w-3.5 h-3.5 text-emerald-600" />
                       <span>{isRtl ? "كلمة المرور" : "Password"}</span>
                     </Label>
                     <Link
                       to="/forgot-password"
                       tabIndex={-1}
-                      className="text-[11px] font-bold text-emerald-700 hover:underline transition-colors"
+                      className="text-xs font-bold text-emerald-700 hover:underline transition-colors"
                     >
                       {t.loginPage.forgotPassword}
                     </Link>
@@ -613,7 +659,7 @@ const Login = () => {
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder={t.loginPage.passwordPlaceholder || "••••••••••••"}
                       dir="ltr"
-                      className="h-12 ps-10 pe-11 text-sm bg-slate-50/70 border-slate-200 text-slate-900 placeholder:text-slate-400 rounded-xl focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 transition-all"
+                      className="h-12 ps-10 pe-11 text-sm bg-slate-50/80 border-slate-200 text-slate-900 placeholder:text-slate-400 rounded-xl focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 transition-all"
                       required
                       autoComplete="current-password"
                     />
@@ -641,19 +687,19 @@ const Login = () => {
               </Button>
 
               {/* Invite Code Quick Access & Signup Link */}
-              <div className="pt-2 space-y-3 border-t border-slate-100">
+              <div className="pt-3 space-y-3 border-t border-slate-100">
                 <Link
                   to="/invite"
-                  className="w-full h-10 rounded-xl border border-emerald-500/30 bg-emerald-50/60 hover:bg-emerald-50 text-emerald-800 text-xs font-bold flex items-center justify-center gap-2 transition-colors"
+                  className="w-full h-11 rounded-xl border border-emerald-500/30 bg-emerald-50/70 hover:bg-emerald-100/70 text-emerald-800 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors"
                 >
-                  <KeyRound className="w-3.5 h-3.5 text-emerald-600" />
+                  <KeyRound className="w-4 h-4 text-emerald-600" />
                   <span>{isRtl ? "لديك كود دعوة مؤقت؟ سجّل الآن" : "Have an invite code? Register here"}</span>
                 </Link>
 
-                <p className="text-center text-xs text-slate-500 font-medium">
+                <p className="text-center text-xs sm:text-sm text-slate-600 font-medium">
                   {language === "ar" ? "ليس لديك حساب؟" : "Don't have an account?"}{" "}
                   <Link to="/signup" className="text-emerald-700 font-black hover:underline">
-                    {language === "ar" ? "تسجيل حساب جديد" : "Sign up"}
+                    {language === "ar" ? "تسجيل حساب جديد مجاناً" : "Create free account"}
                   </Link>
                 </p>
               </div>

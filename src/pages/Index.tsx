@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpLeft, ArrowUpRight, ArrowLeft, Cloud, Landmark, School, Languages, Presentation, Building2, BookOpen, Video, Users, FileCheck2, ShieldCheck, Palette, Layers, Check, Plus, VolumeX } from "lucide-react";
+import { ArrowUpLeft, ArrowUpRight, Cloud, Landmark, School, Languages, Presentation, Building2, BookOpen, Video, Users, FileCheck2, Palette, Layers, Check, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import CloudHeader from "@/components/cloud/CloudHeader";
@@ -28,21 +28,52 @@ const Index = () => {
   }, []);
 
   const [selected, setSelected] = useState(0);
-  const [soundOn, setSoundOn] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    if (isNative) return;
+    const video = videoRef.current;
+    if (!video) return;
+
+    const tryPlayWithSound = () => {
+      video.muted = false;
+      video.play().catch(() => {
+        video.muted = true;
+        video.play().catch(() => {});
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          tryPlayWithSound();
+        } else {
+          video.muted = true;
+        }
+      },
+      { threshold: 0.35 }
+    );
+    observer.observe(video);
+
+    const onFirstGesture = () => {
+      const rect = video.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        video.muted = false;
+        video.play().catch(() => {});
+      }
+    };
+    window.addEventListener("pointerdown", onFirstGesture, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("pointerdown", onFirstGesture);
+    };
+  }, [isNative]);
 
   if (isNative) {
     return <NativeAppHome />;
   }
-
-  const toggleSound = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    const next = !soundOn;
-    video.muted = !next;
-    setSoundOn(next);
-    if (next && video.paused) video.play().catch(() => {});
-  };
   const text = (ar: string, en: string) => isRtl ? ar : en;
   const Arrow = isRtl ? ArrowUpLeft : ArrowUpRight;
   const icons = [Landmark, Building2, School, Languages, Presentation, BookOpen];
@@ -70,12 +101,17 @@ const Index = () => {
       </section>
       <section id="explainer" className="cloud-section cloud-explainer-section" aria-label={text("الفيديو التعريفي", "Introduction video")}>
         <div className="cloud-section-heading"><div><div className="cloud-eyebrow"><span className="cloud-small-line" />{text("شاهد الفكرة في ٣٥ ثانية", "THE IDEA IN 35 SECONDS")}</div><h2>{text("مساحتك التعليمية على السحابة", "Your educational space in the cloud")}</h2></div></div>
-        <div className="cloud-explainer-wrap">
+        <div
+          className="cloud-explainer-wrap"
+          onMouseEnter={() => {
+            const v = videoRef.current;
+            if (v) {
+              v.muted = false;
+              if (v.paused) v.play().catch(() => {});
+            }
+          }}
+        >
           <video ref={videoRef} autoPlay muted loop playsInline preload="auto" poster={campus} className="cloud-explainer-video" src={`https://unigates.online${explainer.url}`} aria-label={text("شرح تأجير المساحات التعليمية السحابية من UNIGATES", "UNIGATES cloud educational workspace explainer")} />
-          {!soundOn && <button type="button" className="cloud-sound-toggle" onClick={toggleSound} aria-label={text("تشغيل صوت الفيديو", "Unmute explainer video")}>
-            <VolumeX />
-            <span>{text("شغّل الصوت", "Tap for sound")}</span>
-          </button>}
         </div>
       </section>
       <div className="cloud-audience-strip"><span>{text("مساحة لكل طموح تعليمي", "A SPACE FOR EVERY EDUCATIONAL AMBITION")}</span>{cloudSpaces.map((s, i) => { const Icon = icons[i]; return <a key={s.id} href="#spaces" onClick={() => setSelected(i)}><Icon />{isRtl ? s.ar : s.en}</a>; })}</div>

@@ -157,6 +157,14 @@ const Signup = () => {
       ? typeFromUrl
       : null
   );
+
+  useEffect(() => {
+    if (typeFromUrl && ["college", "institute", "language_center", "training_center", "school", "tutoring_center"].includes(typeFromUrl)) {
+      setActiveInstitutionKind(typeFromUrl);
+    } else {
+      setActiveInstitutionKind(null);
+    }
+  }, [typeFromUrl]);
   const [isNative, setIsNative] = useState(false);
 
   useEffect(() => {

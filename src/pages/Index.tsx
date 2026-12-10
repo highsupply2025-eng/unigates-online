@@ -65,10 +65,8 @@ const Index = () => {
           <h1>UNIGATES<span>{text("مساحات تعليمية", "Educational spaces")}<br /><em>{text("على السحابة.", "in the cloud.")}</em></span></h1>
           <p>{text("أنشئ مساحتك السحابية مجاناً، وضع عليها اسم مؤسستك — إدارة وتعليم في مكان واحد يتجاوز حدود المبنى.", "Create your free cloud space and make it your own — management and learning in one place, beyond the walls of a building.")}</p>
           <div className="cloud-hero-actions"><Button className="cloud-primary" size="lg" asChild><a href="#spaces">{text("اختر مساحة مؤسستك", "Find your institution's space")}<Arrow /></a></Button></div>
-          <div className="cloud-hero-notes"><span><Check />{text("بهوية مؤسستك", "Your own identity")}</span><span><Check />{text("إدارة وتعليم في مكان واحد", "Management and learning, together")}</span></div>
         </div>
         <div className="cloud-hero-caption"><span className="cloud-caption-icon"><Cloud /></span><div><strong>{text("لا تستأجر مبنى. افتح أفقًا.", "Don't rent walls. Open possibilities.")}</strong><span>{text("حرمك التعليمي، أينما كان طلابك.", "Your campus, wherever your students are.")}</span></div></div>
-        <div className="cloud-hero-bottom"><span>EDUCATION WITHOUT WALLS</span><a href="#spaces">{text("اكتشف مساحتك", "Discover your space")}<ArrowLeft size={16} /></a><span>01 / UNIGATES CLOUD</span></div>
       </section>
       <section id="explainer" className="cloud-section cloud-explainer-section" aria-label={text("الفيديو التعريفي", "Introduction video")}>
         <div className="cloud-section-heading"><div><div className="cloud-eyebrow"><span className="cloud-small-line" />{text("شاهد الفكرة في ٣٥ ثانية", "THE IDEA IN 35 SECONDS")}</div><h2>{text("مساحتك التعليمية على السحابة", "Your educational space in the cloud")}</h2></div></div>

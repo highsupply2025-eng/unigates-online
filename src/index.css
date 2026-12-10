@@ -119,11 +119,8 @@
 }
 .cloud-site [id] { scroll-margin-top: 110px; }
 .cloud-header { height: 92px; padding: 0 4%; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: hsl(var(--background) / .97); border-bottom: 1px solid hsl(var(--border)); position: sticky; top: 0; z-index: 40; }
-.cloud-brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-.cloud-brand img { width: 45px; height: 45px; object-fit: contain; }
-.cloud-brand strong { display: block; font-size: 23px; font-weight: 900; line-height: 1.2; }
-.cloud-brand strong span { font-size: 11px; margin-inline-start: 3px; vertical-align: top; }
-.cloud-brand small { display: block; font-size: 9px; margin-top: 6px; color: hsl(var(--muted-foreground)); }
+.cloud-brand { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.cloud-brand img { width: 44px; height: 44px; object-fit: contain; }
 .cloud-nav-link { font-size: 12px; font-weight: 600; transition: color .2s; }
 .cloud-nav-link:hover { color: hsl(var(--primary)); }
 .cloud-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-radius: 4px; font-weight: 700; gap: 14px; }

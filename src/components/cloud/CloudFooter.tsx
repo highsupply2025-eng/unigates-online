@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { ArrowUpLeft, Cloud, Facebook, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
+import { ArrowUpLeft, Facebook, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cloudSpaces } from "@/lib/cloudSpaces";
 
@@ -21,9 +21,17 @@ export default function CloudFooter() {
     <footer className="cloud-footer">
       <div className="cloud-footer-main">
         <div className="space-y-4">
-          <Link to="/" className="text-2xl sm:text-3xl font-black inline-flex items-center gap-3 text-foreground tracking-tight">
-            <Cloud className="w-7 h-7 text-primary shrink-0" />
-            <span>UNIGATES</span>
+          <Link to="/" className="inline-flex items-center gap-3 text-foreground group">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white flex items-center justify-center shadow-md shadow-emerald-700/20 shrink-0">
+              <svg viewBox="0 0 40 40" className="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M7 11V21C7 25.4183 10.5817 29 15 29C19.4183 29 23 25.4183 23 21V11" stroke="currentColor" strokeWidth="3.8" strokeLinecap="round" />
+                <path d="M33 14.5C31.2 12.3 28.5 11 25.5 11C20.2533 11 16 15.2533 16 20.5C16 25.7467 20.2533 30 25.5 30C30.1 30 33.5 26.8 33.8 22.2H26.2" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <span dir="ltr" className="text-2xl sm:text-3xl font-black tracking-tight inline-flex items-start">
+              <span>UNIGATES</span>
+              <sup className="text-xs font-extrabold text-primary ms-0.5 mt-1">®</sup>
+            </span>
           </Link>
           <p className="text-sm sm:text-base leading-relaxed text-foreground/80 font-medium max-w-md">
             {isRtl

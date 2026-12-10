@@ -81,9 +81,12 @@ export default defineConfig(({ mode }) => ({
     {
       name: "remove-cloudflare-redirects",
       closeBundle() {
-        const target = path.resolve(__dirname, "dist/_redirects");
+        const target = path.resolve(process.cwd(), "dist", "_redirects");
         if (fs.existsSync(target)) {
           fs.unlinkSync(target);
+          console.log("[remove-cloudflare-redirects] deleted", target);
+        } else {
+          console.log("[remove-cloudflare-redirects] clean, no _redirects at", target);
         }
       },
     },

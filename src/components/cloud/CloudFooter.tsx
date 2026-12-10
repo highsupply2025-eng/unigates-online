@@ -1,10 +1,14 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ArrowUpLeft, Cloud, Facebook, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cloudSpaces } from "@/lib/cloudSpaces";
 
 export default function CloudFooter() {
   const { isRtl } = useLanguage();
+  const { pathname } = useLocation();
+  if (pathname !== "/" && pathname !== "/index") {
+    return null;
+  }
   const socialIcons = [
     { name: "Facebook", Icon: Facebook },
     { name: "X", Icon: Twitter },

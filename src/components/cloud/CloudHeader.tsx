@@ -23,9 +23,9 @@ export default function CloudHeader() {
     <div className="flex items-center gap-2 sm:gap-4">
       <Button variant="ghost" size="sm" onClick={() => setLanguage(isRtl ? "en" : "ar")} aria-label={isRtl ? "Switch to English" : "التحويل للعربية"}><Globe /> <span className="hidden sm:inline">{isRtl ? "EN" : "العربية"}</span></Button>
       <Button asChild variant="ghost" className="hidden md:inline-flex"><Link to={signedIn ? "/profile" : "/login"}><UserRound />{isRtl ? (signedIn ? "حسابي" : "تسجيل الدخول") : (signedIn ? "My profile" : "Sign in")}</Link></Button>
-      <Button asChild className="cloud-primary hidden sm:inline-flex"><Link to="/signup">{isRtl ? "احجز مساحتك" : "Get your space"}<ArrowUpLeft /></Link></Button>
+      <Button asChild className="cloud-primary inline-flex text-xs sm:text-sm px-3 sm:px-4 h-9 sm:h-10"><Link to="/signup">{isRtl ? "احجز مساحتك" : "Get your space"}<ArrowUpLeft /></Link></Button>
       <Button variant="ghost" size="icon" className="xl:hidden" aria-expanded={open} aria-label={isRtl ? "القائمة" : "Menu"} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</Button>
     </div>
-    {open && <nav className="cloud-mobile-menu" aria-label={isRtl ? "قائمة الجوال" : "Mobile menu"}>{links.map(([href, ar, en]) => <a key={href} href={`/${href}`} onClick={() => setOpen(false)}>{isRtl ? ar : en}</a>)}<Link to={signedIn ? "/profile" : "/login"}>{isRtl ? (signedIn ? "حسابي" : "تسجيل الدخول") : (signedIn ? "My profile" : "Sign in")}</Link></nav>}
+    {open && <nav className="cloud-mobile-menu" aria-label={isRtl ? "قائمة الجوال" : "Mobile menu"}>{links.map(([href, ar, en]) => <a key={href} href={`/${href}`} onClick={() => setOpen(false)}>{isRtl ? ar : en}</a>)}<Link to={signedIn ? "/profile" : "/login"} onClick={() => setOpen(false)}>{isRtl ? (signedIn ? "حسابي" : "تسجيل الدخول") : (signedIn ? "My profile" : "Sign in")}</Link><Link to="/signup" className="font-bold text-primary" onClick={() => setOpen(false)}>{isRtl ? "احجز مساحتك (تسجيل حساب)" : "Get your space (Sign up)"}</Link></nav>}
   </header>;
 }

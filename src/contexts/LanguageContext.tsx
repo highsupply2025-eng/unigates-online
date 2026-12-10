@@ -73,8 +73,11 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
 
   // Background non-blocking Geo-IP detection if visitor hasn't manually chosen yet
   useEffect(() => {
+    try {
+      if (localStorage.getItem(STORAGE_KEY)) return;
+    } catch { /* ignore */ }
     autoDetectGeoLanguageAsync((geoLang) => {
-      if (translations[geoLang]) {
+      if (translations[geoLang] && geoLang !== language) {
         setLanguageState(geoLang);
         try {
           localStorage.setItem(STORAGE_KEY, geoLang);

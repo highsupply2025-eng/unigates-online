@@ -139,32 +139,14 @@ export const ROUTE_LOADERS: Array<[RegExp, Loader]> = [
   [/^\/coming-soon$/, () => import("./pages/ComingSoon")],
 ];
 
-// High-frequency routes pre-warmed progressively during idle time
+// High-frequency core routes pre-warmed progressively during idle time
 const TOP_ROUTE_LOADERS: Loader[] = [
-  () => import("./pages/NasherPlatform"),
-  () => import("./pages/NasherLogin"),
-  () => import("./pages/NasherSignup"),
-  () => import("./pages/BookStorePlatform"),
-  () => import("./pages/UniversityPlatform"),
   () => import("./pages/Login"),
   () => import("./pages/Signup"),
+  () => import("./pages/InvitationRegistration"),
   () => import("./pages/InstitutionDashboard"),
-  () => import("./pages/InstitutionMessages"),
-  () => import("./pages/StudentSubscriptions"),
-  () => import("./pages/InstitutionProfile"),
-  () => import("./pages/InstitutionFacultyAdd"),
-  () => import("./pages/SecretaryDashboard"),
-  () => import("./pages/LibraryDashboard"),
-  () => import("./pages/DepartmentPage"),
-  () => import("./pages/LeadershipDashboard"),
-  () => import("./pages/LeadershipProfile"),
   () => import("./pages/LecturerDashboard"),
-  () => import("./pages/LecturerAccount"),
   () => import("./pages/StudentDashboard"),
-  () => import("./pages/UserProfile"),
-  () => import("./pages/SchoolDashboard"),
-  () => import("./pages/SchoolAdminAccount"),
-  () => import("./pages/CoursesPlatform"),
 ];
 
 // In-memory module cache to avoid redundant network requests

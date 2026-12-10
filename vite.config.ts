@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
+import fs from "fs";
 
 // Local dev server handler for /api/cloud-sync
 function devCloudSyncPlugin() {
@@ -77,6 +78,15 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     mode === "development" && devCloudSyncPlugin(),
+    {
+      name: "remove-cloudflare-redirects",
+      closeBundle() {
+        const target = path.resolve(__dirname, "dist/_redirects");
+        if (fs.existsSync(target)) {
+          fs.unlinkSync(target);
+        }
+      },
+    },
   ].filter(Boolean),
   resolve: {
     alias: {

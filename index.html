@@ -158,12 +158,17 @@
     <div id="root">
       <!-- Progressive fallback shown before JS boots. React clears it on mount. -->
       <div id="app-boot-fallback" style="min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#ffffff;color:#0f172a;font-family:'Cairo','Segoe UI',system-ui,sans-serif;padding:24px;text-align:center;" dir="rtl">
-        <img src="/loading-logo.png" alt="UNIGATES" style="width:180px;height:auto;animation:unig-pulse 1.6s ease-in-out infinite;" />
+        <div style="width:88px;height:88px;border-radius:22px;background:linear-gradient(135deg,#059669,#0d9488 50%,#0e7490);display:flex;align-items:center;justify-content:center;box-shadow:0 16px 38px -10px rgba(13,148,136,0.38);animation:unig-pulse 1.6s ease-in-out infinite;" aria-label="UNIGATES">
+          <svg viewBox="0 0 64 64" style="width:58px;height:58px;" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M12 18V33.6C12 40.6692 17.7308 46.4 24.8 46.4C31.8692 46.4 37.6 40.6692 37.6 33.6V18" stroke="#ffffff" stroke-width="5.8" stroke-linecap="round" />
+            <path d="M52 23.6C49.12 20.08 44.8 18 40 18C31.6053 18 24.8 24.8053 24.8 33.2C24.8 41.5947 31.6053 48.4 40 48.4C47.36 48.4 52.8 43.28 53.28 35.92H41.12" stroke="#ffffff" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
         <div id="app-boot-slow" style="display:none;margin-top:18px;max-width:420px;">
           <div style="font-size:13px;line-height:1.7;opacity:0.75;margin-bottom:12px;">
             يستغرق التحميل وقتًا أطول من المعتاد. تحقّق من اتصالك بالإنترنت.
           </div>
-          <button onclick="sessionStorage.removeItem('__unigates_chunk_reload__');location.reload();" style="padding:9px 20px;border-radius:8px;border:none;cursor:pointer;background:#2563eb;color:#fff;font-size:14px;font-weight:600;font-family:inherit;">
+          <button onclick="sessionStorage.removeItem('__unigates_chunk_reload__');location.reload();" style="padding:9px 20px;border-radius:8px;border:none;cursor:pointer;background:linear-gradient(135deg,#059669,#0d9488 50%,#0e7490);color:#fff;font-size:14px;font-weight:600;font-family:inherit;">
             إعادة المحاولة
           </button>
         </div>

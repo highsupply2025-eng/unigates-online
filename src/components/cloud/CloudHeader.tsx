@@ -35,7 +35,14 @@ export default function CloudHeader() {
     </Link>
     <div className="flex items-center gap-2 sm:gap-4">
       <Button variant="ghost" size="sm" onClick={() => setLanguage(isRtl ? "en" : "ar")} aria-label={isRtl ? "Switch to English" : "التحويل للعربية"}><Globe /> <span className="hidden sm:inline">{isRtl ? "EN" : "العربية"}</span></Button>
-      <Button asChild variant="ghost" className="hidden md:inline-flex"><Link to={signedIn ? "/profile" : "/login"}><UserRound />{isRtl ? (signedIn ? "حسابي" : "تسجيل الدخول") : (signedIn ? "My profile" : "Sign in")}</Link></Button>
+      <Button asChild variant="ghost" className="hidden md:inline-flex font-bold text-[#0d9488] hover:text-[#059669] hover:bg-emerald-50/80 gap-2">
+        <Link to={signedIn ? "/profile" : "/login"}>
+          <span className="w-6 h-6 rounded-lg bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white flex items-center justify-center shadow-sm">
+            <UserRound className="w-3.5 h-3.5" />
+          </span>
+          <span>{isRtl ? (signedIn ? "حسابي" : "تسجيل الدخول") : (signedIn ? "My profile" : "Sign in")}</span>
+        </Link>
+      </Button>
       <Link
         to="/signup"
         onClick={() => setOpen(false)}

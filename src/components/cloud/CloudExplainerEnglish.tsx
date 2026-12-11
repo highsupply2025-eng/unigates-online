@@ -32,7 +32,6 @@ const SWATCHES = [
 
 export default function CloudExplainerEnglish() {
   const [scene, setScene] = useState(0);
-  const [elapsed, setElapsed] = useState(0);
   const [swatchIdx, setSwatchIdx] = useState(2);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const audioVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -42,7 +41,6 @@ export default function CloudExplainerEnglish() {
     const start = performance.now();
     const timer = window.setInterval(() => {
       const now = (performance.now() - start) % TOTAL_DURATION;
-      setElapsed(now);
       let acc = 0;
       for (let i = 0; i < SCENE_DURATIONS.length; i++) {
         acc += SCENE_DURATIONS[i];
@@ -51,7 +49,7 @@ export default function CloudExplainerEnglish() {
           break;
         }
       }
-    }, 60);
+    }, 120);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -105,7 +103,6 @@ export default function CloudExplainerEnglish() {
     return () => window.clearInterval(t);
   }, [scene]);
 
-  const progressPct = Math.min(100, (elapsed / TOTAL_DURATION) * 100);
   const activeSwatch = SWATCHES[swatchIdx];
 
   return (
@@ -253,10 +250,13 @@ export default function CloudExplainerEnglish() {
             <div className="flex items-center justify-between px-3 sm:px-4 py-2 border-b border-white/10">
               <div className="flex items-center gap-2">
                 <div
-                  className="w-6 h-6 rounded-lg flex items-center justify-center font-black text-[10px] transition-colors duration-300"
+                  className="w-6 h-6 rounded-lg flex items-center justify-center transition-colors duration-300"
                   style={{ backgroundColor: activeSwatch.bg, color: activeSwatch.text }}
                 >
-                  UG
+                  <svg viewBox="0 0 64 64" className="w-4 h-4" fill="none" aria-hidden="true">
+                    <path d="M12 18V33.6C12 40.6692 17.7308 46.4 24.8 46.4C31.8692 46.4 37.6 40.6692 37.6 33.6V18" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
+                    <path d="M52 23.6C49.12 20.08 44.8 18 40 18C31.6053 18 24.8 24.8053 24.8 33.2C24.8 41.5947 31.6053 48.4 40 48.4C47.36 48.4 52.8 43.28 53.28 35.92H41.12" stroke="currentColor" strokeWidth="5.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </div>
                 <span className="text-[10px] sm:text-xs font-bold text-white">Your Institution</span>
               </div>
@@ -337,7 +337,10 @@ export default function CloudExplainerEnglish() {
 
           <div className="flex flex-col items-center w-full max-w-2xl">
             <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-700 flex items-center justify-center shadow-xl shadow-emerald-500/35 ring-4 ring-emerald-400/25 ug-anim-up">
-              <span className="text-xl sm:text-2xl font-black">UG</span>
+              <svg viewBox="0 0 64 64" className="w-10 h-10 sm:w-12 sm:h-12" fill="none" aria-hidden="true">
+                <path d="M12 18V33.6C12 40.6692 17.7308 46.4 24.8 46.4C31.8692 46.4 37.6 40.6692 37.6 33.6V18" stroke="#ffffff" strokeWidth="5.8" strokeLinecap="round" />
+                <path d="M52 23.6C49.12 20.08 44.8 18 40 18C31.6053 18 24.8 24.8053 24.8 33.2C24.8 41.5947 31.6053 48.4 40 48.4C47.36 48.4 52.8 43.28 53.28 35.92H41.12" stroke="#ffffff" strokeWidth="5.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </div>
 
             <svg viewBox="0 0 480 48" className="w-full max-w-xl h-9 sm:h-12 -my-0.5 pointer-events-none" fill="none">
@@ -496,13 +499,6 @@ export default function CloudExplainerEnglish() {
         </div>
       )}
 
-      {/* Bottom timeline progress bar */}
-      <div className="absolute bottom-2.5 left-4 right-4 h-1.5 rounded-full bg-white/15 overflow-hidden z-20">
-        <div
-          className="h-full bg-gradient-to-r from-emerald-400 to-lime-300 transition-[width] duration-75"
-          style={{ width: `${progressPct}%` }}
-        />
-      </div>
     </div>
   );
 }

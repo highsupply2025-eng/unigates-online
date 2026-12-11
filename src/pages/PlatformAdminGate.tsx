@@ -23,6 +23,8 @@ import {
   MapPin,
   RefreshCw,
   FileText,
+  KeyRound,
+  Send,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -62,6 +64,8 @@ export default function PlatformAdminGate() {
   // Login / Create form state
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [otpStep, setOtpStep] = useState<"email" | "code">("email");
+  const [otpCode, setOtpCode] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
@@ -139,16 +143,67 @@ export default function PlatformAdminGate() {
     }
   }, [authorized]);
 
-  const handleAdminLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSendAdminCode = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const targetEmail = email.trim().toLowerCase();
+    if (!targetEmail || !targetEmail.includes("@")) {
+      toast({
+        title: ar("بريد إلكتروني غير صالح", "Invalid Email"),
+        description: ar("يرجى إدخال البريد الإلكتروني الخاص بحساب الإدارة", "Please enter a valid admin email"),
+        variant: "destructive",
+      });
+      return;
+    }
+
     setAuthLoading(true);
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim().toLowerCase(),
-        password,
+      const { error } = await supabase.auth.signInWithOtp({
+        email: targetEmail,
+        options: {
+          shouldCreateUser: false,
+        },
       });
       if (error) throw error;
-      if (!data.user) throw new Error(ar("تعذر تسجيل الدخول", "Login failed"));
+
+      setOtpStep("code");
+      setOtpCode("");
+      toast({
+        title: ar("تم إرسال كود الدخول", "Verification Code Sent"),
+        description: ar(`راجع بريدك (${targetEmail}) وأدخل كود التحقق لفتح صفحة الأدمن`, `Check ${targetEmail} and enter the code`),
+      });
+    } catch (err: any) {
+      toast({
+        title: ar("تعذر إرسال الكود", "Failed to Send Code"),
+        description: err?.message || ar("تأكد من أن البريد مسجل كحساب أدمن", "Make sure this email is registered as an admin"),
+        variant: "destructive",
+      });
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleVerifyAdminCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const targetEmail = email.trim().toLowerCase();
+    const cleanToken = otpCode.trim();
+    if (!cleanToken) {
+      toast({
+        title: ar("الكود مطلوب", "Code Required"),
+        description: ar("أدخل كود التحقق المرسل إلى بريدك", "Enter the verification code sent to your email"),
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setAuthLoading(true);
+    try {
+      const { data, error } = await supabase.auth.verifyOtp({
+        email: targetEmail,
+        token: cleanToken,
+        type: "email",
+      });
+      if (error) throw error;
+      if (!data.user) throw new Error(ar("تعذر التحقق من الكود", "Verification failed"));
 
       const userEmail = (data.user.email || "").toLowerCase();
       const [{ data: roles }, { data: prof }] = await Promise.all([
@@ -175,11 +230,11 @@ export default function PlatformAdminGate() {
       localStorage.setItem("unigates_admin_session", "true");
       setAdminEmailDisplay(data.user.email || "");
       setAuthorized(true);
-      toast({ title: ar("مرحباً بك في بوابة الإدارة الجديدة", "Welcome to the Platform Admin Portal") });
+      toast({ title: ar("تم التحقق بنجاح — مرحباً بك في لوحة الإدارة", "Verified — Welcome to the Admin Portal") });
     } catch (err: any) {
       toast({
-        title: ar("خطأ في تسجيل الدخول", "Login Error"),
-        description: err?.message || ar("تأكد من البريد الإلكتروني وكلمة المرور", "Check email and password"),
+        title: ar("كود التحقق غير صحيح", "Invalid Code"),
+        description: err?.message || ar("تأكد من الكود أو اطلب كوداً جديداً", "Check the code or request a new one"),
         variant: "destructive",
       });
     } finally {
@@ -378,7 +433,14 @@ export default function PlatformAdminGate() {
                 </div>
               </div>
 
-              <form onSubmit={authTab === "login" ? handleAdminLogin : handleCreateAdmin} className="space-y-4">
+              <form
+                onSubmit={
+                  authTab === "login"
+                    ? (otpStep === "email" ? handleSendAdminCode : handleVerifyAdminCode)
+                    : handleCreateAdmin
+                }
+                className="space-y-4"
+              >
                 {authTab === "create" && (
                   <div className="space-y-1.5">
                     <Label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
@@ -398,12 +460,13 @@ export default function PlatformAdminGate() {
                 <div className="space-y-1.5">
                   <Label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                     <Mail className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>{ar("البريد الإلكتروني", "Email Address")}</span>
+                    <span>{ar("البريد الإلكتروني للأدمن", "Admin Email Address")}</span>
                   </Label>
                   <Input
                     required
                     type="email"
                     dir="ltr"
+                    disabled={authTab === "login" && otpStep === "code"}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="admin@unigates.online"
@@ -411,47 +474,90 @@ export default function PlatformAdminGate() {
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                    <Lock className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>{ar("كلمة المرور", "Password")}</span>
-                  </Label>
-                  <div className="relative">
-                    <Input
-                      required
-                      type={showPass ? "text" : "password"}
-                      dir="ltr"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="h-11 rounded-xl pe-10"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPass(!showPass)}
-                      className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
-                    >
-                      {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
+                {authTab === "login" && otpStep === "code" && (
+                  <div className="space-y-3 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-500/20">
+                    <div className="text-xs font-bold text-emerald-900">
+                      {ar(`تم إرسال كود الدخول إلى: ${email}`, `Login code sent to: ${email}`)}
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                        <KeyRound className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>{ar("كود التحقق", "Verification Code")}</span>
+                      </Label>
+                      <Input
+                        required
+                        type="text"
+                        inputMode="numeric"
+                        dir="ltr"
+                        value={otpCode}
+                        onChange={(e) => setOtpCode(e.target.value)}
+                        placeholder="123456"
+                        className="h-12 rounded-xl text-center text-lg font-mono font-black tracking-[0.3em] bg-white"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-xs font-bold">
+                      <button
+                        type="button"
+                        onClick={() => handleSendAdminCode()}
+                        disabled={authLoading}
+                        className="text-emerald-700 hover:underline"
+                      >
+                        {ar("إعادة إرسال الكود", "Resend code")}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setOtpStep("email"); setOtpCode(""); }}
+                        className="text-slate-500 hover:text-slate-800"
+                      >
+                        {ar("تغيير البريد الإلكتروني", "Change email")}
+                      </button>
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {authTab === "create" && (
-                  <div className="space-y-1.5">
-                    <Label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                      <Lock className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>{ar("تأكيد كلمة المرور", "Confirm Password")}</span>
-                    </Label>
-                    <Input
-                      required
-                      type={showPass ? "text" : "password"}
-                      dir="ltr"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="h-11 rounded-xl"
-                    />
-                  </div>
+                  <>
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                        <Lock className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>{ar("كلمة المرور", "Password")}</span>
+                      </Label>
+                      <div className="relative">
+                        <Input
+                          required
+                          type={showPass ? "text" : "password"}
+                          dir="ltr"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="••••••••"
+                          className="h-11 rounded-xl pe-10"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPass(!showPass)}
+                          className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                        >
+                          {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                        <Lock className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>{ar("تأكيد كلمة المرور", "Confirm Password")}</span>
+                      </Label>
+                      <Input
+                        required
+                        type={showPass ? "text" : "password"}
+                        dir="ltr"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        placeholder="••••••••"
+                        className="h-11 rounded-xl"
+                      />
+                    </div>
+                  </>
                 )}
 
                 <Button
@@ -462,12 +568,16 @@ export default function PlatformAdminGate() {
                   {authLoading ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : authTab === "login" ? (
-                    <LogIn className="w-4 h-4" />
+                    otpStep === "email" ? <Send className="w-4 h-4" /> : <LogIn className="w-4 h-4" />
                   ) : (
                     <UserPlus className="w-4 h-4" />
                   )}
                   <span>
-                    {authTab === "login" ? ar("دخول إلى لوحة الإدارة", "Sign In to Admin Panel") : ar("إنشاء حساب الأدمن", "Create Admin Account")}
+                    {authTab === "login"
+                      ? (otpStep === "email"
+                          ? ar("إرسال كود الدخول إلى البريد", "Send Login Code to Email")
+                          : ar("تأكيد الكود وفتح صفحة الأدمن", "Verify Code & Open Admin"))
+                      : ar("إنشاء حساب الأدمن", "Create Admin Account")}
                   </span>
                 </Button>
               </form>

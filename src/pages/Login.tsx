@@ -424,20 +424,7 @@ const Login = () => {
         const collegeReg = collegeResult.data;
 
         if (collegeStatus === "approved" || collegeReg?.status === "approved" || instituteReg?.status === "approved") {
-          const instType = collegeReg?.type;
-          if (instType === "school") {
-            goNext("/school/dashboard");
-            return;
-          }
-          if (instType === "training_center") {
-            goNext("/training-center/dashboard");
-            return;
-          }
-          if (instType === "language_center") {
-            goNext("/language-center/dashboard");
-            return;
-          }
-          goNext("/institution/dashboard");
+          goNext("/workspace");
           return;
         }
 

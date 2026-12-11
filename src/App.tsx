@@ -43,6 +43,8 @@ const TeacherDashboard = lazy(() => import("./pages/TeacherDashboard"));
 const CourseProviderDashboard = lazy(() => import("./pages/CourseProviderDashboard"));
 const LecturerCourseContent = lazy(() => import("./pages/LecturerCourseContent"));
 const PlatformAdminGate = lazy(() => import("./pages/PlatformAdminGate"));
+const InstitutionWorkspace = lazy(() => import("./pages/InstitutionWorkspace"));
+const WorkspaceJoin = lazy(() => import("./pages/WorkspaceJoin"));
 const WatchStream = lazy(() => import("./pages/WatchStream"));
 const ComingSoon = lazy(() => import("./pages/ComingSoon"));
 const UserProfile = lazy(() => import("./pages/UserProfile"));
@@ -237,10 +239,12 @@ const App = () => (
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/choose-plan" element={<ChoosePlan />} />
               <Route path="/payment" element={<Payment />} />
+              <Route path="/workspace" element={<InstitutionWorkspace />} />
+              <Route path="/workspace/join" element={<WorkspaceJoin />} />
               <Route path="/lecturer/dashboard" element={<CourseProviderDashboard fixedRole="lecturer" />} />
               <Route path="/teacher/dashboard" element={<CourseProviderDashboard fixedRole="teacher" />} />
-              <Route path="/training-center/dashboard" element={<CourseProviderDashboard fixedRole="training_center" />} />
-              <Route path="/language-center/dashboard" element={<CourseProviderDashboard fixedRole="language_center" />} />
+              <Route path="/training-center/dashboard" element={<Navigate to="/workspace" replace />} />
+              <Route path="/language-center/dashboard" element={<Navigate to="/workspace" replace />} />
               <Route path="/courses/dashboard/:role" element={<CourseProviderDashboard />} />
               <Route path="/lecturer/course/:courseId" element={<LecturerCourseContent />} />
               <Route path="/ug-portal-gate" element={<PlatformAdminGate />} />
@@ -332,7 +336,7 @@ const App = () => (
               <Route path="/signup/tutoring-center" element={<Navigate to="/signup?type=tutoring_center" replace />} />
               <Route path="/signup/tutoring-center/admin" element={<Navigate to="/signup?type=tutoring_center" replace />} />
               <Route path="/signup/school/admin" element={<Navigate to="/signup?type=school" replace />} />
-              <Route path="/institution/dashboard" element={<InstitutionDashboard />} />
+              <Route path="/institution/dashboard" element={<Navigate to="/workspace" replace />} />
               <Route path="/invite" element={<InvitationRegistration />} />
               <Route path="/invite/:token" element={<InvitationRegistration />} />
               <Route path="/institution/invite" element={<InvitationRegistration />} />
@@ -345,10 +349,10 @@ const App = () => (
               <Route path="/institution/department/:deptId" element={<DepartmentPage />} />
               <Route path="/institution/member/:memberId" element={<LecturerProfile />} />
               <Route path="/teacher/dashboard" element={<TeacherDashboard />} />
-              <Route path="/secretary/dashboard" element={<SecretaryDashboard />} />
-              <Route path="/library/dashboard" element={<LibraryDashboard />} />
-              <Route path="/institution/messages" element={<InstitutionMessages />} />
-              <Route path="/leadership/dashboard" element={<LeadershipDashboard />} />
+              <Route path="/secretary/dashboard" element={<Navigate to="/workspace" replace />} />
+              <Route path="/library/dashboard" element={<Navigate to="/workspace" replace />} />
+              <Route path="/institution/messages" element={<Navigate to="/workspace" replace />} />
+              <Route path="/leadership/dashboard" element={<Navigate to="/workspace" replace />} />
               <Route path="/leadership/streams/:status" element={<LeadershipStreamsByStatus />} />
               <Route path="/leadership/approvals/:type/:status" element={<LeadershipApprovals />} />
               <Route path="/leadership/profile" element={<LeadershipProfile />} />

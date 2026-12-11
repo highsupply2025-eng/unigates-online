@@ -37,6 +37,7 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 
 interface Permissions {
+  manage_education?: boolean;
   create_live: boolean;
   upload_lecture: boolean;
   upload_assignment: boolean;
@@ -45,6 +46,7 @@ interface Permissions {
 }
 
 const DEFAULT_PERMS: Permissions = {
+  manage_education: false,
   create_live: false,
   upload_lecture: false,
   upload_assignment: false,
@@ -53,6 +55,7 @@ const DEFAULT_PERMS: Permissions = {
 };
 
 const FULL_PERMS: Permissions = {
+  manage_education: true,
   create_live: true,
   upload_lecture: true,
   upload_assignment: true,
@@ -213,6 +216,15 @@ export default function InstitutionWorkspace() {
 
   const isAdmin = me?.role_category === "admin";
 
+  const canAccessEducation = Boolean(
+    isAdmin ||
+    me?.role_category === "student" ||
+    me?.permissions?.manage_education ||
+    me?.permissions?.create_live ||
+    me?.permissions?.upload_lecture ||
+    me?.permissions?.upload_assignment ||
+    me?.permissions?.manage_exams
+  );
   const canCreateLive = Boolean(isAdmin || me?.permissions?.create_live);
   const canUploadLecture = Boolean(isAdmin || me?.permissions?.upload_lecture);
   const canUploadAssignment = Boolean(isAdmin || me?.permissions?.upload_assignment);
@@ -609,8 +621,8 @@ export default function InstitutionWorkspace() {
         <div className={`grid grid-cols-2 sm:grid-cols-3 ${isAdmin ? "lg:grid-cols-6" : "lg:grid-cols-5"} gap-3`}>
           {[
             { id: "members" as const, icon: UserPlus, ar: "الأعضاء والدعوات", en: "Members & Invites", show: true },
-            { id: "education" as const, icon: BookOpen, ar: "العملية التعليمية", en: "Education", show: true },
-            { id: "exams" as const, icon: ShieldCheck, ar: "اعتماد الاختبارات", en: "Approvals", show: true },
+            { id: "education" as const, icon: BookOpen, ar: "العملية التعليمية", en: "Education", show: canAccessEducation },
+            { id: "exams" as const, icon: ShieldCheck, ar: "اعتماد الاختبارات", en: "Approvals", show: canApproveResults },
             { id: "approved_results" as const, icon: Award, ar: "النتائج المعتمدة", en: "Approved Results", show: true },
             { id: "library" as const, icon: Library, ar: "المكتبة", en: "Library", show: isAdmin },
             { id: "chat" as const, icon: MessageSquare, ar: "الشات والفيديو", en: "Chat & Video", show: true },
@@ -725,19 +737,40 @@ export default function InstitutionWorkspace() {
                 {invRoleCategory === "staff" && (
                   <div className="space-y-2.5 pt-1">
                     <Label className="text-xs font-bold text-slate-800 block">{ar("صلاحيات العضو", "Member Permissions")}</Label>
+                    <label className="flex items-center gap-2.5 p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 cursor-pointer hover:border-emerald-400">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(invPerms.manage_education)}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setInvPerms((prev) => ({
+                            ...prev,
+                            manage_education: checked,
+                            create_live: checked ? true : false,
+                            upload_lecture: checked ? true : false,
+                            upload_assignment: checked ? true : false,
+                            manage_exams: checked ? true : false,
+                          }));
+                        }}
+                        className="w-4 h-4 accent-emerald-600 rounded"
+                      />
+                      <span className="text-xs font-black text-emerald-900">
+                        {isRtl ? "العملية التعليمية (كاملة: بث، محاضرات، تكليفات، اختبارات)" : "Education Process (Full Access)"}
+                      </span>
+                    </label>
                     {(
                       [
                         { key: "create_live", ar: "إنشاء بث مباشر", en: "Create live streams" },
                         { key: "upload_lecture", ar: "رفع محاضرة", en: "Upload lectures" },
                         { key: "upload_assignment", ar: "رفع تكليف", en: "Upload assignments" },
                         { key: "manage_exams", ar: "رفع / إنشاء اختبارات", en: "Create / upload exams" },
-                        { key: "approve_exam_results", ar: "الموافقة على نتائج الاختبارات", en: "Approve exam results" },
+                        { key: "approve_exam_results", ar: "اعتماد الاختبارات (الموافقة على نتائج الاختبارات)", en: "Exam Approvals (Approve Results)" },
                       ] as const
                     ).map((p) => (
                       <label key={p.key} className="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-emerald-400">
                         <input
                           type="checkbox"
-                          checked={invPerms[p.key]}
+                          checked={Boolean(invPerms[p.key])}
                           onChange={(e) => setInvPerms((prev) => ({ ...prev, [p.key]: e.target.checked }))}
                           className="w-4 h-4 accent-emerald-600 rounded"
                         />

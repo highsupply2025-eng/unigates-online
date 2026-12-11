@@ -374,27 +374,7 @@ export default function InstitutionRegistrationForm({
         }
       }
 
-      // 2. Register Supabase Auth account as an Administration account
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: finalAdminEmail,
-        password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
-          data: {
-            full_name: `إدارة ${institutionName}`,
-            role: "institution_admin",
-            account_type: "admin",
-            account_nature: "institution_administration",
-            institution_type: selectedKind,
-            institution_name: institutionName,
-            manager_name: managerName,
-            manager_role: managerRoleTitle || currentOption.defaultRoleTitleAr,
-          },
-        },
-      });
-      if (authError) throw authError;
-
-      // 3. Compile structured dossier string for Admin review
+      // 2. Compile structured dossier string for Admin review FIRST so the request ALWAYS appears in Admin Panel
       const dossierPayload = [
         `═══ ملف اعتماد وتسجيل حساب إدارة مؤسسة سحابية (UNIGATES) ═══`,
         `• نوع الحساب: حساب إدارة ${currentOption.labelAr} (${selectedKind})`,
@@ -443,7 +423,7 @@ export default function InstitutionRegistrationForm({
       const studentCountNum = studentCapacity ? parseInt(studentCapacity, 10) || 0 : 0;
       const cleanPhone = `${countryCode}${managerPhone}`;
 
-      // 4. Insert into college_registrations (unified backbone)
+      // 3. Insert into college_registrations FIRST (so even if email auth rate-limits, admin sees the application!)
       const baseInsertPayload = {
         college_name: institutionName,
         university_name: parentOrganization || null,
@@ -476,6 +456,39 @@ export default function InstitutionRegistrationForm({
       }
 
       if (regError) throw regError;
+
+      // 4. Register Supabase Auth account (non-blocking if already registered or rate-limited)
+      const { error: authError } = await supabase.auth.signUp({
+        email: finalAdminEmail,
+        password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          data: {
+            full_name: `إدارة ${institutionName}`,
+            role: "institution_admin",
+            account_type: "admin",
+            account_nature: "institution_administration",
+            institution_type: selectedKind,
+            institution_name: institutionName,
+            manager_name: managerName,
+            manager_role: managerRoleTitle || currentOption.defaultRoleTitleAr,
+            phone: cleanPhone,
+            city: `${country} - ${city}`,
+          },
+        },
+      });
+      if (authError) {
+        const lowerAuthErr = (authError.message || "").toLowerCase();
+        const isSoftErr =
+          lowerAuthErr.includes("already registered") ||
+          lowerAuthErr.includes("already exists") ||
+          lowerAuthErr.includes("rate limit") ||
+          lowerAuthErr.includes("security purposes");
+        if (!isSoftErr) {
+          throw authError;
+        }
+        console.warn("Auth signup soft notice (application already saved for admin review):", authError.message);
+      }
 
       // 5. If it's a school, also mirror to school_registrations for legacy viewers
       if (selectedKind === "school") {

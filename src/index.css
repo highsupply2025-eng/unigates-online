@@ -175,12 +175,12 @@
 .cloud-space-copy .cloud-small-note { font-size: 12px; font-weight: 600; color: hsl(var(--foreground) / .72); margin-top: 12px; }
 .cloud-diagram { height: 380px; position: relative; overflow: hidden; isolation: isolate; background: hsl(var(--secondary)); border: 1px solid hsl(var(--border)); border-radius: 6px; }
 .cloud-diagram-grid { position: absolute; inset: 0; background-image: linear-gradient(hsl(var(--cloud-grid) / .32) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--cloud-grid) / .32) 1px, transparent 1px); background-size: 26px 26px; mask-image: radial-gradient(ellipse, currentColor, transparent 90%); }
-.cloud-core { position: absolute; inset: 30% 32% 25%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-radius: 7px; box-shadow: var(--cloud-node-shadow); z-index: 2; animation: cloud-breathe 5s ease-in-out infinite; }
+.cloud-core { position: absolute; inset: 30% 32% 25%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, #059669, #0d9488 50%, #0e7490); color: #ffffff; border-radius: 10px; box-shadow: 0 20px 44px -14px rgba(13, 148, 136, 0.42); z-index: 2; animation: cloud-breathe 5s ease-in-out infinite; }
 .cloud-core-icon { width: 48px; height: 48px; margin-bottom: 6px; }
 .cloud-core strong { font-size: 17px; font-weight: 900; }
 .cloud-core span { font-size: 8px; margin-top: 5px; }
 .cloud-node { position: absolute; width: 31%; min-height: 45px; display: flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid hsl(var(--border)); border-radius: 5px; background: hsl(var(--cloud-paper)); box-shadow: var(--cloud-node-shadow); font-size: 11px; font-weight: 700; color: hsl(var(--foreground)); z-index: 2; animation: cloud-float 5s ease-in-out infinite; }
-.cloud-node svg { width: 17px; height: 17px; color: hsl(var(--primary)); }
+.cloud-node svg { width: 17px; height: 17px; color: #0d9488; }
 .cloud-node-one { top: 10%; right: 7%; }.cloud-node-two { top: 10%; left: 7%; animation-delay: -1s; }.cloud-node-three { top: 46%; left: 2%; animation-delay: -2s; width: 29%; }.cloud-node-four { bottom: 14%; right: 4%; animation-delay: -3s; }.cloud-node-five { bottom: 14%; left: 4%; animation-delay: -4s; }
 .cloud-wire { position: absolute; width: 65%; left: 17.5%; height: 25%; border: 1px dashed hsl(var(--primary) / .45); border-radius: 15px; z-index: 1; }
 .cloud-wire-top { top: 18%; }.cloud-wire-bottom { bottom: 21%; }

@@ -156,7 +156,7 @@ const Login = () => {
           title: language === "ar" ? "مرحباً بك في لوحة الإدارة" : "Welcome Admin",
           description: language === "ar" ? "تم تسجيل الدخول بصلاحيات الإدارة العامة بنجاح." : "Admin privileges verified successfully.",
         });
-        goNext("/admin/dashboard");
+        goNext("/ug-portal-gate");
         return;
       }
 
@@ -239,7 +239,7 @@ const Login = () => {
           title: language === "ar" ? "مرحباً بك في لوحة الإدارة" : "Welcome Admin",
           description: language === "ar" ? "تم التحقق من صلاحيات المدير بنجاح." : "Admin privileges verified successfully.",
         });
-        goNext("/admin/dashboard");
+        goNext("/ug-portal-gate");
         return;
       }
 

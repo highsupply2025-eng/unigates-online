@@ -42,12 +42,7 @@ const LecturerDashboard = lazy(() => import("./pages/LecturerDashboard"));
 const TeacherDashboard = lazy(() => import("./pages/TeacherDashboard"));
 const CourseProviderDashboard = lazy(() => import("./pages/CourseProviderDashboard"));
 const LecturerCourseContent = lazy(() => import("./pages/LecturerCourseContent"));
-const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
-const AdminOverview = lazy(() => import("./pages/AdminOverview"));
-const BookStoreAdminStudio = lazy(() => import("./pages/BookStoreAdminStudio"));
-const CoursesAdminStudio = lazy(() => import("./pages/CoursesAdminStudio"));
-const AdminSecurityCenter = lazy(() => import("./pages/AdminSecurityCenter"));
-const AdminPaymentSettings = lazy(() => import("./pages/AdminPaymentSettings"));
+const PlatformAdminGate = lazy(() => import("./pages/PlatformAdminGate"));
 const WatchStream = lazy(() => import("./pages/WatchStream"));
 const ComingSoon = lazy(() => import("./pages/ComingSoon"));
 const UserProfile = lazy(() => import("./pages/UserProfile"));
@@ -248,15 +243,16 @@ const App = () => (
               <Route path="/language-center/dashboard" element={<CourseProviderDashboard fixedRole="language_center" />} />
               <Route path="/courses/dashboard/:role" element={<CourseProviderDashboard />} />
               <Route path="/lecturer/course/:courseId" element={<LecturerCourseContent />} />
-              <Route path="/admin/dashboard" element={<AdminDashboard />} />
-              <Route path="/admin/nashr" element={<AdminDashboard />} />
-              <Route path="/admin/bookstore" element={<BookStoreAdminStudio />} />
-              <Route path="/book-store/admin" element={<BookStoreAdminStudio />} />
-              <Route path="/admin/courses" element={<CoursesAdminStudio />} />
-              <Route path="/admin" element={<AdminOverview />} />
-              <Route path="/admin/overview" element={<AdminOverview />} />
-              <Route path="/admin/security-center" element={<AdminSecurityCenter />} />
-              <Route path="/admin/payment-settings" element={<AdminPaymentSettings />} />
+              <Route path="/ug-portal-gate" element={<PlatformAdminGate />} />
+              <Route path="/admin/dashboard" element={<Navigate to="/" replace />} />
+              <Route path="/admin/nashr" element={<Navigate to="/" replace />} />
+              <Route path="/admin/bookstore" element={<Navigate to="/" replace />} />
+              <Route path="/book-store/admin" element={<Navigate to="/" replace />} />
+              <Route path="/admin/courses" element={<Navigate to="/" replace />} />
+              <Route path="/admin" element={<Navigate to="/" replace />} />
+              <Route path="/admin/overview" element={<Navigate to="/" replace />} />
+              <Route path="/admin/security-center" element={<Navigate to="/" replace />} />
+              <Route path="/admin/payment-settings" element={<Navigate to="/" replace />} />
               <Route path="/stream/:streamId" element={<WatchStream />} />
               <Route path="/live" element={<LiveStreams />} />
               {/* Book Store + dedicated auth + reader & publisher portals */}

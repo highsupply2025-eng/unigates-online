@@ -29,6 +29,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
+import { localizeErrorMessage } from "@/lib/localizeError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -174,7 +175,7 @@ export default function PlatformAdminGate() {
     } catch (err: any) {
       toast({
         title: ar("تعذر إرسال الكود", "Failed to Send Code"),
-        description: err?.message || ar("تأكد من أن البريد مسجل كحساب أدمن", "Make sure this email is registered as an admin"),
+        description: localizeErrorMessage(err, isRtl, "تأكد من أن البريد مسجل كحساب أدمن", "Make sure this email is registered as an admin"),
         variant: "destructive",
       });
     } finally {
@@ -234,7 +235,7 @@ export default function PlatformAdminGate() {
     } catch (err: any) {
       toast({
         title: ar("كود التحقق غير صحيح", "Invalid Code"),
-        description: err?.message || ar("تأكد من الكود أو اطلب كوداً جديداً", "Check the code or request a new one"),
+        description: localizeErrorMessage(err, isRtl, "تأكد من الكود أو اطلب كوداً جديداً", "Check the code or request a new one"),
         variant: "destructive",
       });
     } finally {
@@ -291,7 +292,7 @@ export default function PlatformAdminGate() {
     } catch (err: any) {
       toast({
         title: ar("تعذر إنشاء الحساب", "Creation Failed"),
-        description: err?.message,
+        description: localizeErrorMessage(err, isRtl),
         variant: "destructive",
       });
     } finally {

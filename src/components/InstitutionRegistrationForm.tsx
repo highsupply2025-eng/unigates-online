@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { uploadSignupLogo } from "@/lib/signup-logo-upload";
+import { localizeErrorMessage } from "@/lib/localizeError";
 
 export type InstitutionKind =
   | "college"
@@ -443,20 +444,36 @@ export default function InstitutionRegistrationForm({
       const cleanPhone = `${countryCode}${managerPhone}`;
 
       // 4. Insert into college_registrations (unified backbone)
-      const { data: regInsert, error: regError } = await supabase.from("college_registrations").insert({
+      const baseInsertPayload = {
         college_name: institutionName,
         university_name: parentOrganization || null,
         city: `${country} - ${city}`,
         address: detailedAddress || (district ? `حي ${district}` : null),
         dean_name: managerName,
-        logo_url: logoUrl,
         email: finalAdminEmail,
         phone: cleanPhone,
         student_count: studentCountNum,
         message: dossierPayload,
         type: selectedKind,
         status: "pending", // ALWAYS pending admin review
-      }).select("id").maybeSingle();
+      };
+
+      let { data: regInsert, error: regError } = await supabase
+        .from("college_registrations")
+        .insert({ ...baseInsertPayload, logo_url: logoUrl })
+        .select("id")
+        .maybeSingle();
+
+      // Fallback if schema cache hasn't picked up logo_url yet
+      if (regError && /logo_url/i.test(regError.message || "")) {
+        const retry = await supabase
+          .from("college_registrations")
+          .insert(baseInsertPayload)
+          .select("id")
+          .maybeSingle();
+        regInsert = retry.data;
+        regError = retry.error;
+      }
 
       if (regError) throw regError;
 
@@ -486,7 +503,12 @@ export default function InstitutionRegistrationForm({
       console.error("Institution registration failed:", err);
       toast({
         title: isRtl ? "تعذر إرسال طلب التسجيل" : "Registration Failed",
-        description: err?.message || (isRtl ? "حدث خطأ غير متوقع. يرجى التحقق من البيانات والمحاولة مجدداً." : "An unexpected error occurred. Please try again."),
+        description: localizeErrorMessage(
+          err,
+          isRtl,
+          "حدث خطأ غير متوقع. يرجى التحقق من البيانات والمحاولة مجدداً.",
+          "An unexpected error occurred. Please try again."
+        ),
         variant: "destructive",
       });
     } finally {

@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { localizeErrorMessage } from "@/lib/localizeError";
 import CloudHeader from "@/components/cloud/CloudHeader";
 
 const Login = () => {
@@ -513,7 +514,12 @@ const Login = () => {
       } else {
         toast({
           title: t.loginPage.error,
-          description: errMsg || (language === "ar" ? "حدث خطأ غير متوقع. حاول مرة أخرى." : "An unexpected error occurred. Please try again."),
+          description: localizeErrorMessage(
+            error,
+            isRtl,
+            "حدث خطأ غير متوقع. حاول مرة أخرى.",
+            "An unexpected error occurred. Please try again."
+          ),
           variant: "destructive",
         });
       }

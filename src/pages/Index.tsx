@@ -6,6 +6,7 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/
 import CloudHeader from "@/components/cloud/CloudHeader";
 import CloudFooter from "@/components/cloud/CloudFooter";
 import CloudIllustration from "@/components/cloud/CloudIllustration";
+import CloudExplainerEnglish from "@/components/cloud/CloudExplainerEnglish";
 import NativeAppHome from "@/components/NativeAppHome";
 import SEO from "@/components/SEO";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -69,21 +70,7 @@ const Index = () => {
       observer.disconnect();
       window.removeEventListener("pointerdown", onFirstGesture);
     };
-  }, [isNative]);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    const syncTrack = () => {
-      const track = video.textTracks?.[0];
-      if (track) {
-        track.mode = isRtl ? "hidden" : "showing";
-      }
-    };
-    syncTrack();
-    video.addEventListener("loadedmetadata", syncTrack);
-    return () => video.removeEventListener("loadedmetadata", syncTrack);
-  }, [isRtl]);
+  }, [isNative, isRtl]);
 
   if (isNative) {
     return <NativeAppHome />;
@@ -118,6 +105,7 @@ const Index = () => {
         <div
           className="cloud-explainer-wrap"
           onMouseEnter={() => {
+            if (!isRtl) return;
             const v = videoRef.current;
             if (v) {
               v.muted = false;
@@ -125,9 +113,11 @@ const Index = () => {
             }
           }}
         >
-          <video ref={videoRef} autoPlay muted loop playsInline preload="auto" poster={campus} className="cloud-explainer-video" src={explainer.url} aria-label={text("شرح تأجير المساحات التعليمية السحابية من UNIGATES", "UNIGATES cloud educational workspace explainer")}>
-            <track kind="subtitles" src="/videos/unigates-cloud-spaces-explainer.en.vtt" srcLang="en" label="English" default={!isRtl} />
-          </video>
+          {isRtl ? (
+            <video ref={videoRef} autoPlay muted loop playsInline preload="auto" poster={campus} className="cloud-explainer-video" src={explainer.url} aria-label={text("شرح تأجير المساحات التعليمية السحابية من UNIGATES", "UNIGATES cloud educational workspace explainer")} />
+          ) : (
+            <CloudExplainerEnglish />
+          )}
         </div>
       </section>
       <div className="cloud-audience-strip"><span>{text("مساحة لكل طموح تعليمي", "A SPACE FOR EVERY EDUCATIONAL AMBITION")}</span>{cloudSpaces.map((s, i) => { const Icon = icons[i]; return <a key={s.id} href="#spaces" onClick={() => setSelected(i)}><Icon />{isRtl ? s.ar : s.en}</a>; })}</div>

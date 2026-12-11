@@ -84,6 +84,8 @@ export default function CloudFooter() {
           <Link to="/terms">{isRtl ? "الشروط والأحكام" : "Terms"}</Link>
           <Link to="/privacy">{isRtl ? "سياسة الخصوصية" : "Privacy"}</Link>
           <Link to="/refund">{isRtl ? "سياسة الاسترداد" : "Refund policy"}</Link>
+          <a href="https://unicourse.site" target="_blank" rel="noopener noreferrer">unicourse.site</a>
+          <a href="https://unibook.store" target="_blank" rel="noopener noreferrer">unibook.store</a>
         </div>
       </div>
 

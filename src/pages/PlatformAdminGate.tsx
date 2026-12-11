@@ -25,6 +25,9 @@ import {
   FileText,
   KeyRound,
   Send,
+  GraduationCap,
+  Calendar,
+  ExternalLink,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -34,6 +37,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import CloudHeader from "@/components/cloud/CloudHeader";
 
 interface RegistrationRow {
@@ -48,8 +58,28 @@ interface RegistrationRow {
   phone: string;
   student_count: number;
   status: string;
+  type?: string | null;
+  message?: string | null;
   notes: string | null;
   created_at: string;
+}
+
+interface MemberProfileRow {
+  id: string;
+  user_id?: string | null;
+  full_name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  role?: string | null;
+  country?: string | null;
+  verification_status?: string | null;
+  avatar_url?: string | null;
+  id_type?: string | null;
+  id_number?: string | null;
+  id_photo_url?: string | null;
+  uni_cert_url?: string | null;
+  live_photo_url?: string | null;
+  created_at?: string | null;
 }
 
 export default function PlatformAdminGate() {
@@ -74,12 +104,15 @@ export default function PlatformAdminGate() {
   const [authLoading, setAuthLoading] = useState(false);
 
   // Dashboard state
+  const [activeSection, setActiveSection] = useState<"institutions" | "members">("institutions");
   const [rows, setRows] = useState<RegistrationRow[]>([]);
+  const [members, setMembers] = useState<MemberProfileRow[]>([]);
   const [loadingRows, setLoadingRows] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<"pending" | "approved" | "rejected" | "all">("pending");
   const [search, setSearch] = useState("");
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [selectedInstitution, setSelectedInstitution] = useState<RegistrationRow | null>(null);
+  const [selectedMember, setSelectedMember] = useState<MemberProfileRow | null>(null);
 
   const ar = (a: string, e: string) => (isRtl ? a : e);
 
@@ -119,16 +152,25 @@ export default function PlatformAdminGate() {
   const loadRegistrations = async () => {
     setLoadingRows(true);
     try {
-      const { data, error } = await supabase
-        .from("college_registrations")
-        .select("*")
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      setRows((data as RegistrationRow[]) || []);
+      const [regRes, profRes] = await Promise.all([
+        supabase
+          .from("college_registrations")
+          .select("*")
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("profiles")
+          .select("*")
+          .order("created_at", { ascending: false }),
+      ]);
+      if (regRes.error) throw regRes.error;
+      setRows((regRes.data as RegistrationRow[]) || []);
+      if (!profRes.error && profRes.data) {
+        setMembers(profRes.data as MemberProfileRow[]);
+      }
     } catch (err: any) {
       toast({
-        title: ar("تعذر تحميل الطلبات", "Failed to load registrations"),
-        description: err?.message,
+        title: ar("تعذر تحميل البيانات", "Failed to load data"),
+        description: localizeErrorMessage(err, isRtl),
         variant: "destructive",
       });
     } finally {
@@ -415,12 +457,33 @@ export default function PlatformAdminGate() {
     });
   }, [rows, statusFilter, search]);
 
+  const filteredMembers = useMemo(() => {
+    if (!search.trim()) return members;
+    const q = search.toLowerCase();
+    return members.filter((m) =>
+      (m.full_name || "").toLowerCase().includes(q) ||
+      (m.email || "").toLowerCase().includes(q) ||
+      (m.phone || "").toLowerCase().includes(q) ||
+      (m.role || "").toLowerCase().includes(q)
+    );
+  }, [members, search]);
+
+  const roleLabel = (role?: string | null) => {
+    const r = (role || "").toLowerCase();
+    if (r === "admin") return ar("مدير منصة", "Platform Admin");
+    if (r === "institution_admin") return ar("إدارة مؤسسة", "Institution Admin");
+    if (r === "lecturer" || r === "teacher" || r === "professor") return ar("دكتور / محاضر", "Faculty / Lecturer");
+    if (r === "student" || r === "personal") return ar("طالب", "Student");
+    return role || ar("عضو", "Member");
+  };
+
   const counts = useMemo(() => ({
     pending: rows.filter((r) => r.status === "pending").length,
     approved: rows.filter((r) => r.status === "approved").length,
     rejected: rows.filter((r) => r.status === "rejected").length,
+    members: members.length,
     students: rows.filter((r) => r.status === "approved").reduce((acc, r) => acc + (r.student_count || 0), 0),
-  }), [rows]);
+  }), [rows, members]);
 
   if (checkingAuth) {
     return (
@@ -761,147 +824,403 @@ export default function PlatformAdminGate() {
           </div>
         </div>
 
+        {/* Section Switcher: Institutions vs Members/Students/Doctors */}
+        <div className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-2xl border border-emerald-500/15 shadow-sm w-fit">
+          <button
+            type="button"
+            onClick={() => { setActiveSection("institutions"); setSearch(""); }}
+            className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black inline-flex items-center gap-2 transition-all ${
+              activeSection === "institutions"
+                ? "bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white shadow-sm"
+                : "text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            <Building2 className="w-4 h-4" />
+            <span>{ar("المؤسسات والكليات", "Institutions")} ({rows.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => { setActiveSection("members"); setSearch(""); }}
+            className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black inline-flex items-center gap-2 transition-all ${
+              activeSection === "members"
+                ? "bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white shadow-sm"
+                : "text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            <GraduationCap className="w-4 h-4" />
+            <span>{ar("ملفات الطلاب والدكاترة والأعضاء", "Students, Faculty & Members")} ({counts.members})</span>
+          </button>
+        </div>
+
         {/* Filters & Search */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-emerald-500/15 shadow-sm">
-          <div className="flex flex-wrap gap-2">
-            {(
-              [
-                { id: "pending", ar: "قيد المراجعة", en: "Pending" },
-                { id: "approved", ar: "المعتمدة", en: "Approved" },
-                { id: "rejected", ar: "المرفوضة", en: "Rejected" },
-                { id: "all", ar: "الكل", en: "All" },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setStatusFilter(tab.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all ${
-                  statusFilter === tab.id
-                    ? "bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white shadow-sm"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                }`}
-              >
-                {isRtl ? tab.ar : tab.en}
-              </button>
-            ))}
-          </div>
+          {activeSection === "institutions" ? (
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  { id: "pending", ar: "قيد المراجعة", en: "Pending" },
+                  { id: "approved", ar: "المعتمدة", en: "Approved" },
+                  { id: "rejected", ar: "المرفوضة", en: "Rejected" },
+                  { id: "all", ar: "الكل", en: "All" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setStatusFilter(tab.id)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all ${
+                    statusFilter === tab.id
+                      ? "bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white shadow-sm"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}
+                >
+                  {isRtl ? tab.ar : tab.en}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="text-sm font-black text-slate-800 flex items-center gap-2">
+              <Users className="w-4 h-4 text-emerald-600" />
+              <span>{ar("جميع الحسابات والملفات المسجلة في المنصة", "All registered accounts & profiles")}</span>
+            </div>
+          )}
           <div className="relative w-full sm:w-72">
             <Search className="w-4 h-4 absolute start-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={ar("بحث باسم المؤسسة، العميد، أو البريد...", "Search institution, dean, or email...")}
+              placeholder={
+                activeSection === "institutions"
+                  ? ar("بحث باسم المؤسسة، العميد، أو البريد...", "Search institution, dean, or email...")
+                  : ar("بحث باسم الطالب أو الدكتور أو البريد...", "Search student, doctor, or email...")
+              }
               className="ps-9 h-10 rounded-xl"
             />
           </div>
         </div>
 
-        {/* Registrations List */}
+        {/* Content List */}
         {loadingRows ? (
           <div className="py-16 flex justify-center">
             <Loader2 className="w-8 h-8 animate-spin text-emerald-600" />
           </div>
-        ) : filteredRows.length === 0 ? (
-          <div className="bg-white rounded-3xl border border-emerald-500/15 p-12 text-center text-slate-500 font-bold">
-            {ar("لا توجد طلبات مؤسسات مطابقة حالياً", "No matching institution applications found")}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-4">
-            {filteredRows.map((row) => (
-              <div
-                key={row.id}
-                className="bg-white rounded-2xl border border-emerald-500/15 p-5 shadow-sm space-y-4"
-              >
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="flex items-start gap-3.5">
-                    {row.logo_url ? (
-                      <img src={row.logo_url} alt="" className="w-12 h-12 rounded-xl object-contain border border-slate-200 p-1 shrink-0" />
-                    ) : (
-                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white flex items-center justify-center shrink-0">
-                        <Building2 className="w-6 h-6" />
-                      </div>
-                    )}
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="text-base font-black text-slate-900">{row.college_name}</h3>
-                        <Badge
-                          className={
-                            row.status === "approved"
-                              ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+        ) : activeSection === "institutions" ? (
+          filteredRows.length === 0 ? (
+            <div className="bg-white rounded-3xl border border-emerald-500/15 p-12 text-center text-slate-500 font-bold">
+              {ar("لا توجد طلبات مؤسسات مطابقة حالياً", "No matching institution applications found")}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4">
+              {filteredRows.map((row) => (
+                <div
+                  key={row.id}
+                  className="bg-white rounded-2xl border border-emerald-500/15 p-5 shadow-sm space-y-4"
+                >
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="flex items-start gap-3.5">
+                      {row.logo_url ? (
+                        <img src={row.logo_url} alt="" className="w-12 h-12 rounded-xl object-contain border border-slate-200 p-1 shrink-0" />
+                      ) : (
+                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white flex items-center justify-center shrink-0">
+                          <Building2 className="w-6 h-6" />
+                        </div>
+                      )}
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h3 className="text-base font-black text-slate-900">{row.college_name}</h3>
+                          <Badge
+                            className={
+                              row.status === "approved"
+                                ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+                                : row.status === "rejected"
+                                ? "bg-rose-100 text-rose-800 border-rose-200"
+                                : "bg-amber-100 text-amber-800 border-amber-200"
+                            }
+                          >
+                            {row.status === "approved"
+                              ? ar("معتمد", "Approved")
                               : row.status === "rejected"
-                              ? "bg-rose-100 text-rose-800 border-rose-200"
-                              : "bg-amber-100 text-amber-800 border-amber-200"
-                          }
-                        >
-                          {row.status === "approved"
-                            ? ar("معتمد", "Approved")
-                            : row.status === "rejected"
-                            ? ar("مرفوض", "Rejected")
-                            : ar("قيد المراجعة", "Pending")}
-                        </Badge>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 font-medium">
-                        <span className="flex items-center gap-1"><User className="w-3.5 h-3.5 text-emerald-600" /> {row.dean_name}</span>
-                        <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5 text-emerald-600" /> {row.city}{row.address ? ` - ${row.address}` : ""}</span>
-                        <span className="flex items-center gap-1" dir="ltr"><Phone className="w-3.5 h-3.5 text-emerald-600" /> {row.phone}</span>
-                        <span className="flex items-center gap-1" dir="ltr"><Mail className="w-3.5 h-3.5 text-emerald-600" /> {row.email}</span>
-                        <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5 text-emerald-600" /> {row.student_count || 0} {ar("طالب", "students")}</span>
+                              ? ar("مرفوض", "Rejected")
+                              : ar("قيد المراجعة", "Pending")}
+                          </Badge>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 font-medium">
+                          <span className="flex items-center gap-1"><User className="w-3.5 h-3.5 text-emerald-600" /> {row.dean_name}</span>
+                          <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5 text-emerald-600" /> {row.city}{row.address ? ` - ${row.address}` : ""}</span>
+                          <span className="flex items-center gap-1" dir="ltr"><Phone className="w-3.5 h-3.5 text-emerald-600" /> {row.phone}</span>
+                          <span className="flex items-center gap-1" dir="ltr"><Mail className="w-3.5 h-3.5 text-emerald-600" /> {row.email}</span>
+                          <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5 text-emerald-600" /> {row.student_count || 0} {ar("طالب", "students")}</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    {row.notes && (
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
-                        onClick={() => setExpandedId(expandedId === row.id ? null : row.id)}
-                        className="rounded-xl text-xs font-bold gap-1.5"
+                        onClick={() => setSelectedInstitution(row)}
+                        className="rounded-xl text-xs font-bold gap-1.5 border-emerald-500/30 text-emerald-700 hover:bg-emerald-50"
                       >
                         <FileText className="w-3.5 h-3.5" />
-                        <span>{ar("تفاصيل الملف", "Dossier")}</span>
+                        <span>{ar("عرض الملف الكامل", "Full Dossier")}</span>
                       </Button>
+                      {row.status !== "approved" && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={busyId === row.id}
+                          onClick={() => handleDecision(row.id, true)}
+                          className="rounded-xl text-xs font-black bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white gap-1.5"
+                        >
+                          {busyId === row.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                          <span>{ar("موافقة واعتماد", "Approve")}</span>
+                        </Button>
+                      )}
+                      {row.status !== "rejected" && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={busyId === row.id}
+                          onClick={() => handleDecision(row.id, false)}
+                          className="rounded-xl text-xs font-bold text-rose-600 border-rose-200 hover:bg-rose-50 gap-1.5"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                          <span>{ar("رفض", "Reject")}</span>
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )
+        ) : (
+          filteredMembers.length === 0 ? (
+            <div className="bg-white rounded-3xl border border-emerald-500/15 p-12 text-center text-slate-500 font-bold">
+              {ar("لا توجد ملفات أعضاء أو طلاب مطابقة حالياً", "No matching member profiles found")}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {filteredMembers.map((m) => (
+                <div key={m.id} className="bg-white rounded-2xl border border-emerald-500/15 p-4 shadow-sm flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    {m.avatar_url || m.live_photo_url ? (
+                      <img src={(m.avatar_url || m.live_photo_url)!} alt="" className="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" />
+                    ) : (
+                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white flex items-center justify-center shrink-0">
+                        <User className="w-6 h-6" />
+                      </div>
                     )}
-                    {row.status !== "approved" && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={busyId === row.id}
-                        onClick={() => handleDecision(row.id, true)}
-                        className="rounded-xl text-xs font-black bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white gap-1.5"
-                      >
-                        {busyId === row.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-                        <span>{ar("موافقة واعتماد", "Approve")}</span>
-                      </Button>
-                    )}
-                    {row.status !== "rejected" && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={busyId === row.id}
-                        onClick={() => handleDecision(row.id, false)}
-                        className="rounded-xl text-xs font-bold text-rose-600 border-rose-200 hover:bg-rose-50 gap-1.5"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                        <span>{ar("رفض", "Reject")}</span>
-                      </Button>
-                    )}
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm font-black text-slate-900 truncate">{m.full_name || m.email || ar("بدون اسم", "Unnamed")}</span>
+                        <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px] font-bold">
+                          {roleLabel(m.role)}
+                        </Badge>
+                      </div>
+                      <div className="text-xs text-slate-500 truncate" dir="ltr">{m.email || "-"}</div>
+                      {m.phone && <div className="text-[11px] text-slate-500 font-mono" dir="ltr">{m.phone}</div>}
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setSelectedMember(m)}
+                    className="rounded-xl text-xs font-bold gap-1.5 border-emerald-500/30 text-emerald-700 hover:bg-emerald-50 shrink-0"
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    <span>{ar("الملف", "Profile")}</span>
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )
+        )}
+      </main>
+
+      {/* Institution Full Dossier Dialog */}
+      <Dialog open={Boolean(selectedInstitution)} onOpenChange={(o) => !o && setSelectedInstitution(null)}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto rounded-3xl" dir={dir}>
+          {selectedInstitution && (
+            <>
+              <DialogHeader>
+                <div className="flex items-center gap-3">
+                  {selectedInstitution.logo_url ? (
+                    <img src={selectedInstitution.logo_url} alt="" className="w-14 h-14 rounded-2xl object-contain border border-slate-200 p-1" />
+                  ) : (
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white flex items-center justify-center shrink-0">
+                      <Building2 className="w-7 h-7" />
+                    </div>
+                  )}
+                  <div>
+                    <DialogTitle className="text-xl font-black text-slate-900">{selectedInstitution.college_name}</DialogTitle>
+                    <DialogDescription className="text-xs font-semibold text-slate-500">
+                      {ar("ملف المؤسسة الكامل للمراجعة والاعتماد", "Complete Institution Dossier")}
+                    </DialogDescription>
+                  </div>
+                </div>
+              </DialogHeader>
+
+              <div className="space-y-4 pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="text-slate-500 font-bold mb-1">{ar("المسؤول / العميد", "Dean / Manager")}</div>
+                    <div className="font-black text-slate-900">{selectedInstitution.dean_name}</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="text-slate-500 font-bold mb-1">{ar("البريد الإلكتروني", "Email")}</div>
+                    <div className="font-black text-slate-900" dir="ltr">{selectedInstitution.email}</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="text-slate-500 font-bold mb-1">{ar("رقم الهاتف", "Phone")}</div>
+                    <div className="font-black text-slate-900" dir="ltr">{selectedInstitution.phone}</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="text-slate-500 font-bold mb-1">{ar("المدينة والعنوان", "Location")}</div>
+                    <div className="font-black text-slate-900">{selectedInstitution.city}{selectedInstitution.address ? ` - ${selectedInstitution.address}` : ""}</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="text-slate-500 font-bold mb-1">{ar("عدد الطلاب التقريبي", "Student Count")}</div>
+                    <div className="font-black text-slate-900">{selectedInstitution.student_count || 0}</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="text-slate-500 font-bold mb-1">{ar("تاريخ التقديم", "Submitted")}</div>
+                    <div className="font-black text-slate-900 flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-emerald-600" />
+                      {new Date(selectedInstitution.created_at).toLocaleDateString(isRtl ? "ar-EG" : "en-US")}
+                    </div>
                   </div>
                 </div>
 
-                {expandedId === row.id && row.notes && (
-                  <pre className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 whitespace-pre-wrap leading-relaxed font-sans">
-                    {row.notes}
-                  </pre>
+                {(selectedInstitution.message || selectedInstitution.notes) && (
+                  <div className="space-y-1.5">
+                    <div className="text-xs font-black text-slate-700">{ar("بيانات الملف والوثائق المرفقة", "Dossier & Attached Documents")}</div>
+                    <pre className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-700 whitespace-pre-wrap leading-relaxed font-sans max-h-64 overflow-y-auto">
+                      {selectedInstitution.message || selectedInstitution.notes}
+                    </pre>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                  {selectedInstitution.status !== "approved" && (
+                    <Button
+                      disabled={busyId === selectedInstitution.id}
+                      onClick={async () => {
+                        await handleDecision(selectedInstitution.id, true);
+                        setSelectedInstitution((p) => (p ? { ...p, status: "approved" } : null));
+                      }}
+                      className="rounded-xl font-black bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white gap-1.5"
+                    >
+                      <Check className="w-4 h-4" />
+                      <span>{ar("موافقة واعتماد الحساب", "Approve Account")}</span>
+                    </Button>
+                  )}
+                  {selectedInstitution.status !== "rejected" && (
+                    <Button
+                      variant="outline"
+                      disabled={busyId === selectedInstitution.id}
+                      onClick={async () => {
+                        await handleDecision(selectedInstitution.id, false);
+                        setSelectedInstitution((p) => (p ? { ...p, status: "rejected" } : null));
+                      }}
+                      className="rounded-xl font-bold text-rose-600 border-rose-200 hover:bg-rose-50 gap-1.5"
+                    >
+                      <X className="w-4 h-4" />
+                      <span>{ar("رفض الطلب", "Reject")}</span>
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Member / Student / Doctor Full Profile Dialog */}
+      <Dialog open={Boolean(selectedMember)} onOpenChange={(o) => !o && setSelectedMember(null)}>
+        <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto rounded-3xl" dir={dir}>
+          {selectedMember && (
+            <>
+              <DialogHeader>
+                <div className="flex items-center gap-3">
+                  {selectedMember.avatar_url || selectedMember.live_photo_url ? (
+                    <img src={(selectedMember.avatar_url || selectedMember.live_photo_url)!} alt="" className="w-14 h-14 rounded-2xl object-cover border border-slate-200" />
+                  ) : (
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white flex items-center justify-center shrink-0">
+                      <User className="w-7 h-7" />
+                    </div>
+                  )}
+                  <div>
+                    <DialogTitle className="text-xl font-black text-slate-900">{selectedMember.full_name || selectedMember.email || ar("عضو", "Member")}</DialogTitle>
+                    <DialogDescription className="flex items-center gap-2 pt-0.5">
+                      <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-xs font-bold">
+                        {roleLabel(selectedMember.role)}
+                      </Badge>
+                      {selectedMember.verification_status && (
+                        <Badge variant="outline" className="text-xs">{selectedMember.verification_status}</Badge>
+                      )}
+                    </DialogDescription>
+                  </div>
+                </div>
+              </DialogHeader>
+
+              <div className="space-y-4 pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="text-slate-500 font-bold mb-1">{ar("البريد الإلكتروني", "Email")}</div>
+                    <div className="font-black text-slate-900 break-all" dir="ltr">{selectedMember.email || "-"}</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div className="text-slate-500 font-bold mb-1">{ar("رقم الهاتف", "Phone")}</div>
+                    <div className="font-black text-slate-900" dir="ltr">{selectedMember.phone || "-"}</div>
+                  </div>
+                  {selectedMember.country && (
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                      <div className="text-slate-500 font-bold mb-1">{ar("الدولة", "Country")}</div>
+                      <div className="font-black text-slate-900">{selectedMember.country}</div>
+                    </div>
+                  )}
+                  {selectedMember.id_number && (
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                      <div className="text-slate-500 font-bold mb-1">{ar("رقم الهوية / الجواز", "ID / Passport")}</div>
+                      <div className="font-black text-slate-900" dir="ltr">{selectedMember.id_number}</div>
+                    </div>
+                  )}
+                  {selectedMember.created_at && (
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                      <div className="text-slate-500 font-bold mb-1">{ar("تاريخ التسجيل", "Registered")}</div>
+                      <div className="font-black text-slate-900">{new Date(selectedMember.created_at).toLocaleDateString(isRtl ? "ar-EG" : "en-US")}</div>
+                    </div>
+                  )}
+                </div>
+
+                {(selectedMember.id_photo_url || selectedMember.uni_cert_url) && (
+                  <div className="space-y-2 pt-2 border-t border-slate-100">
+                    <div className="text-xs font-black text-slate-700">{ar("المستندات والشهادات المرفقة", "Uploaded Documents")}</div>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedMember.id_photo_url && (
+                        <a href={selectedMember.id_photo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 hover:bg-emerald-100">
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span>{ar("صورة الهوية", "ID Document")}</span>
+                        </a>
+                      )}
+                      {selectedMember.uni_cert_url && (
+                        <a href={selectedMember.uni_cert_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 hover:bg-emerald-100">
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span>{ar("الشهادة العلمية", "Certificate")}</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
                 )}
               </div>
-            ))}
-          </div>
-        )}
-      </main>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

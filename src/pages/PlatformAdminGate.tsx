@@ -61,6 +61,7 @@ export default function PlatformAdminGate() {
   const [authorized, setAuthorized] = useState(false);
   const [adminEmailDisplay, setAdminEmailDisplay] = useState("");
   const [authTab, setAuthTab] = useState<"login" | "create">("login");
+  const [loginMethod, setLoginMethod] = useState<"password" | "otp">("password");
 
   // Login / Create form state
   const [fullName, setFullName] = useState("");
@@ -100,6 +101,7 @@ export default function PlatformAdminGate() {
         prof?.role === "admin" ||
         user.user_metadata?.role === "admin" ||
         userEmail === "darobaid@unigates.online" ||
+        userEmail === "highsupply2025@gmail.com" ||
         userEmail.startsWith("admin@");
 
       if (isAdmin) {
@@ -143,6 +145,65 @@ export default function PlatformAdminGate() {
       loadRegistrations();
     }
   }, [authorized]);
+
+  const handlePasswordAdminLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const targetEmail = email.trim().toLowerCase();
+    if (!targetEmail || !password) {
+      toast({
+        title: ar("بيانات مطلوبة", "Required Fields"),
+        description: ar("أدخل البريد الإلكتروني وكلمة المرور", "Enter your email and password"),
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setAuthLoading(true);
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: targetEmail,
+        password,
+      });
+      if (error) throw error;
+      if (!data.user) throw new Error(ar("تعذر تسجيل الدخول", "Login failed"));
+
+      const userEmail = (data.user.email || "").toLowerCase();
+      const [{ data: roles }, { data: prof }] = await Promise.all([
+        supabase.from("user_roles").select("role, approved").eq("user_id", data.user.id).eq("role", "admin"),
+        supabase.from("profiles").select("role").or(`user_id.eq.${data.user.id},id.eq.${data.user.id}`).maybeSingle(),
+      ]);
+      const isAdmin =
+        (roles && roles.length > 0) ||
+        prof?.role === "admin" ||
+        data.user.user_metadata?.role === "admin" ||
+        userEmail === "darobaid@unigates.online" ||
+        userEmail === "highsupply2025@gmail.com" ||
+        userEmail.startsWith("admin@");
+
+      if (!isAdmin) {
+        await supabase.auth.signOut();
+        toast({
+          title: ar("صلاحية غير كافية", "Access Denied"),
+          description: ar("هذا الحساب لا يملك صلاحية إدارة المنصة", "This account does not have platform admin privileges"),
+          variant: "destructive",
+        });
+        return;
+      }
+
+      localStorage.setItem("unigates_admin_session", "true");
+      setAdminEmailDisplay(data.user.email || "");
+      setAuthorized(true);
+      toast({ title: ar("تم تسجيل الدخول إلى لوحة الإدارة", "Signed in to Admin Console") });
+    } catch (err: any) {
+      toast({
+        title: ar("تعذر تسجيل الدخول", "Login Failed"),
+        description: localizeErrorMessage(err, isRtl, "تأكد من البريد الإلكتروني وكلمة المرور", "Check email and password"),
+        variant: "destructive",
+      });
+    } finally {
+      setAuthLoading(false);
+    }
+  };
 
   const handleSendAdminCode = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -216,6 +277,7 @@ export default function PlatformAdminGate() {
         prof?.role === "admin" ||
         data.user.user_metadata?.role === "admin" ||
         userEmail === "darobaid@unigates.online" ||
+        userEmail === "highsupply2025@gmail.com" ||
         userEmail.startsWith("admin@");
 
       if (!isAdmin) {
@@ -434,10 +496,31 @@ export default function PlatformAdminGate() {
                 </div>
               </div>
 
+              {authTab === "login" && (
+                <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 text-xs font-bold">
+                  <button
+                    type="button"
+                    onClick={() => { setLoginMethod("password"); setOtpStep("email"); }}
+                    className={`py-2 rounded-lg transition-all ${loginMethod === "password" ? "bg-white text-emerald-700 shadow-sm" : "text-slate-600"}`}
+                  >
+                    {ar("الدخول المباشر بكلمة المرور", "Direct Password Login")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLoginMethod("otp")}
+                    className={`py-2 rounded-lg transition-all ${loginMethod === "otp" ? "bg-white text-emerald-700 shadow-sm" : "text-slate-600"}`}
+                  >
+                    {ar("الدخول بكود البريد", "Email Code Login")}
+                  </button>
+                </div>
+              )}
+
               <form
                 onSubmit={
                   authTab === "login"
-                    ? (otpStep === "email" ? handleSendAdminCode : handleVerifyAdminCode)
+                    ? (loginMethod === "password"
+                        ? handlePasswordAdminLogin
+                        : (otpStep === "email" ? handleSendAdminCode : handleVerifyAdminCode))
                     : handleCreateAdmin
                 }
                 className="space-y-4"
@@ -467,15 +550,42 @@ export default function PlatformAdminGate() {
                     required
                     type="email"
                     dir="ltr"
-                    disabled={authTab === "login" && otpStep === "code"}
+                    disabled={authTab === "login" && loginMethod === "otp" && otpStep === "code"}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@unigates.online"
+                    placeholder="highsupply2025@gmail.com"
                     className="h-11 rounded-xl"
                   />
                 </div>
 
-                {authTab === "login" && otpStep === "code" && (
+                {authTab === "login" && loginMethod === "password" && (
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                      <Lock className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>{ar("كلمة المرور", "Password")}</span>
+                    </Label>
+                    <div className="relative">
+                      <Input
+                        required
+                        type={showPass ? "text" : "password"}
+                        dir="ltr"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="••••••••"
+                        className="h-11 rounded-xl pe-10"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPass(!showPass)}
+                        className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                      >
+                        {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {authTab === "login" && loginMethod === "otp" && otpStep === "code" && (
                   <div className="space-y-3 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-500/20">
                     <div className="text-xs font-bold text-emerald-900">
                       {ar(`تم إرسال كود الدخول إلى: ${email}`, `Login code sent to: ${email}`)}
@@ -569,15 +679,17 @@ export default function PlatformAdminGate() {
                   {authLoading ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : authTab === "login" ? (
-                    otpStep === "email" ? <Send className="w-4 h-4" /> : <LogIn className="w-4 h-4" />
+                    loginMethod === "otp" && otpStep === "email" ? <Send className="w-4 h-4" /> : <LogIn className="w-4 h-4" />
                   ) : (
                     <UserPlus className="w-4 h-4" />
                   )}
                   <span>
                     {authTab === "login"
-                      ? (otpStep === "email"
-                          ? ar("إرسال كود الدخول إلى البريد", "Send Login Code to Email")
-                          : ar("تأكيد الكود وفتح صفحة الأدمن", "Verify Code & Open Admin"))
+                      ? (loginMethod === "password"
+                          ? ar("دخول مباشر إلى لوحة الإدارة", "Sign In to Admin Panel")
+                          : (otpStep === "email"
+                              ? ar("إرسال كود الدخول إلى البريد", "Send Login Code to Email")
+                              : ar("تأكيد الكود وفتح صفحة الأدمن", "Verify Code & Open Admin")))
                       : ar("إنشاء حساب الأدمن", "Create Admin Account")}
                   </span>
                 </Button>

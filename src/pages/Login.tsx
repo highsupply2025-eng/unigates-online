@@ -148,6 +148,7 @@ const Login = () => {
       // ── Step 0: Immediate Root Administrator Bypass for darobaid@unigates.online ──
       const isDirectAdminEmail =
         userEmail === "darobaid@unigates.online" ||
+        userEmail === "highsupply2025@gmail.com" ||
         userEmail.startsWith("admin@") ||
         (userEmail.includes("admin") && userEmail.endsWith("@unigates.online"));
 
@@ -229,6 +230,7 @@ const Login = () => {
         adminRole !== undefined ||
         profileRole === "admin" ||
         userEmail === "darobaid@unigates.online" ||
+        userEmail === "highsupply2025@gmail.com" ||
         userEmail.startsWith("admin@") ||
         (userEmail.includes("admin") && userEmail.endsWith("@unigates.online")) ||
         user.user_metadata?.role === "admin" ||

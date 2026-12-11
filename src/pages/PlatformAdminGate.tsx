@@ -28,7 +28,11 @@ import {
   GraduationCap,
   Calendar,
   ExternalLink,
+  Library,
+  Plus,
+  Trash2,
 } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useToast } from "@/hooks/use-toast";
@@ -82,6 +86,35 @@ interface MemberProfileRow {
   created_at?: string | null;
 }
 
+interface LibraryBookRow {
+  id: string;
+  title: string;
+  author: string | null;
+  description: string | null;
+  price_per_copy: number;
+  currency: string;
+  cover_url: string | null;
+  file_url: string | null;
+  active: boolean;
+  created_at: string;
+}
+
+interface BookOrderRow {
+  id: string;
+  institution_id: string;
+  institution_name: string;
+  book_id: string;
+  book_title: string;
+  quantity: number;
+  unit_price: number;
+  total_price: number;
+  currency: string;
+  payment_reference: string | null;
+  status: "pending" | "approved" | "rejected";
+  used_copies: number;
+  created_at: string;
+}
+
 export default function PlatformAdminGate() {
   const { dir, isRtl } = useLanguage();
   const { toast } = useToast();
@@ -104,9 +137,19 @@ export default function PlatformAdminGate() {
   const [authLoading, setAuthLoading] = useState(false);
 
   // Dashboard state
-  const [activeSection, setActiveSection] = useState<"institutions" | "members">("institutions");
+  const [activeSection, setActiveSection] = useState<"institutions" | "members" | "library">("institutions");
   const [rows, setRows] = useState<RegistrationRow[]>([]);
   const [members, setMembers] = useState<MemberProfileRow[]>([]);
+  const [books, setBooks] = useState<LibraryBookRow[]>([]);
+  const [bookOrders, setBookOrders] = useState<BookOrderRow[]>([]);
+  const [bookTitle, setBookTitle] = useState("");
+  const [bookAuthor, setBookAuthor] = useState("");
+  const [bookPrice, setBookPrice] = useState("");
+  const [bookCurrency, setBookCurrency] = useState("EGP");
+  const [bookCoverUrl, setBookCoverUrl] = useState("");
+  const [bookFileUrl, setBookFileUrl] = useState("");
+  const [bookDesc, setBookDesc] = useState("");
+  const [savingBook, setSavingBook] = useState(false);
   const [loadingRows, setLoadingRows] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<"pending" | "approved" | "rejected" | "all">("pending");
@@ -152,7 +195,7 @@ export default function PlatformAdminGate() {
   const loadRegistrations = async () => {
     setLoadingRows(true);
     try {
-      const [regRes, profRes] = await Promise.all([
+      const [regRes, profRes, booksRes, ordersRes] = await Promise.all([
         supabase
           .from("college_registrations")
           .select("*")
@@ -161,11 +204,23 @@ export default function PlatformAdminGate() {
           .from("profiles")
           .select("*")
           .order("created_at", { ascending: false }),
+        (supabase.from("platform_library_books" as any) as any)
+          .select("*")
+          .order("created_at", { ascending: false }),
+        (supabase.from("institution_book_orders" as any) as any)
+          .select("*")
+          .order("created_at", { ascending: false }),
       ]);
       if (regRes.error) throw regRes.error;
       setRows((regRes.data as RegistrationRow[]) || []);
       if (!profRes.error && profRes.data) {
         setMembers(profRes.data as MemberProfileRow[]);
+      }
+      if (!booksRes.error && booksRes.data) {
+        setBooks(booksRes.data as LibraryBookRow[]);
+      }
+      if (!ordersRes.error && ordersRes.data) {
+        setBookOrders(ordersRes.data as BookOrderRow[]);
       }
     } catch (err: any) {
       toast({
@@ -431,6 +486,69 @@ export default function PlatformAdminGate() {
         description: err?.message,
         variant: "destructive",
       });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleAddBook = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!bookTitle.trim() || !bookPrice) return;
+    setSavingBook(true);
+    try {
+      const { data, error } = await (supabase.from("platform_library_books" as any) as any)
+        .insert({
+          title: bookTitle.trim(),
+          author: bookAuthor.trim() || null,
+          description: bookDesc.trim() || null,
+          price_per_copy: Number(bookPrice) || 0,
+          currency: bookCurrency,
+          cover_url: bookCoverUrl.trim() || null,
+          file_url: bookFileUrl.trim() || null,
+          active: true,
+        })
+        .select("*")
+        .single();
+      if (error) throw error;
+      setBooks((prev) => [data as LibraryBookRow, ...prev]);
+      setBookTitle("");
+      setBookAuthor("");
+      setBookPrice("");
+      setBookCoverUrl("");
+      setBookFileUrl("");
+      setBookDesc("");
+      toast({ title: ar("تم إضافة الكتاب إلى المكتبة بنجاح", "Book added to library") });
+    } catch (err: any) {
+      toast({ title: ar("تعذر إضافة الكتاب", "Failed to add book"), description: localizeErrorMessage(err, isRtl), variant: "destructive" });
+    } finally {
+      setSavingBook(false);
+    }
+  };
+
+  const handleDeleteBook = async (id: string) => {
+    const { error } = await (supabase.from("platform_library_books" as any) as any).delete().eq("id", id);
+    if (!error) setBooks((prev) => prev.filter((b) => b.id !== id));
+  };
+
+  const handleBookOrderDecision = async (orderId: string, approve: boolean) => {
+    setBusyId(orderId);
+    try {
+      const patch = {
+        status: approve ? "approved" : "rejected",
+        approved_at: approve ? new Date().toISOString() : null,
+      };
+      const { error } = await (supabase.from("institution_book_orders" as any) as any)
+        .update(patch)
+        .eq("id", orderId);
+      if (error) throw error;
+      setBookOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status: approve ? "approved" : "rejected" } : o)));
+      toast({
+        title: approve
+          ? ar("تم اعتماد الدفع وتفعيل النسخ الرقمية للمؤسسة", "Payment approved & copies activated")
+          : ar("تم رفض طلب الكتب", "Book order rejected"),
+      });
+    } catch (err: any) {
+      toast({ title: ar("تعذر تحديث حالة الطلب", "Failed to update order"), description: localizeErrorMessage(err, isRtl), variant: "destructive" });
     } finally {
       setBusyId(null);
     }
@@ -850,6 +968,18 @@ export default function PlatformAdminGate() {
             <GraduationCap className="w-4 h-4" />
             <span>{ar("ملفات الطلاب والدكاترة والأعضاء", "Students, Faculty & Members")} ({counts.members})</span>
           </button>
+          <button
+            type="button"
+            onClick={() => { setActiveSection("library"); setSearch(""); }}
+            className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black inline-flex items-center gap-2 transition-all ${
+              activeSection === "library"
+                ? "bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white shadow-sm"
+                : "text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            <Library className="w-4 h-4" />
+            <span>{ar("المكتبة وطلبات الكتب", "Library & Book Orders")} ({bookOrders.filter((o) => o.status === "pending").length})</span>
+          </button>
         </div>
 
         {/* Filters & Search */}
@@ -996,6 +1126,135 @@ export default function PlatformAdminGate() {
               ))}
             </div>
           )
+        ) : activeSection === "library" ? (
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+            {/* Upload Book Form */}
+            <form onSubmit={handleAddBook} className="lg:col-span-2 bg-white rounded-3xl border border-emerald-500/15 p-5 shadow-sm space-y-3.5 h-fit">
+              <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white flex items-center justify-center">
+                  <Plus className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-black text-slate-900">{ar("إضافة كتاب إلى المكتبة", "Add Book to Library")}</h2>
+                  <p className="text-[11px] text-slate-500 font-semibold">{ar("دار عبيد للنشر والتوزيع والطباعة", "Dar Obeid Publishing Catalog")}</p>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs font-bold">{ar("اسم الكتاب", "Book Title")} *</Label>
+                <Input required value={bookTitle} onChange={(e) => setBookTitle(e.target.value)} className="h-10 rounded-xl" />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs font-bold">{ar("المؤلف", "Author")}</Label>
+                <Input value={bookAuthor} onChange={(e) => setBookAuthor(e.target.value)} className="h-10 rounded-xl" />
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="col-span-2 space-y-1">
+                  <Label className="text-xs font-bold">{ar("سعر النسخة الرقمية", "Price / Copy")} *</Label>
+                  <Input required type="number" min="0" step="0.01" value={bookPrice} onChange={(e) => setBookPrice(e.target.value)} className="h-10 rounded-xl" />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs font-bold">{ar("العملة", "Currency")}</Label>
+                  <select value={bookCurrency} onChange={(e) => setBookCurrency(e.target.value)} className="w-full h-10 rounded-xl border border-slate-200 px-2 text-xs font-bold bg-white">
+                    <option value="EGP">EGP</option>
+                    <option value="SAR">SAR</option>
+                    <option value="USD">USD</option>
+                  </select>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs font-bold">{ar("رابط غلاف الكتاب (اختياري)", "Cover URL (optional)")}</Label>
+                <Input type="url" dir="ltr" value={bookCoverUrl} onChange={(e) => setBookCoverUrl(e.target.value)} placeholder="https://..." className="h-10 rounded-xl" />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs font-bold">{ar("رابط ملف الكتاب الرقمي PDF (اختياري)", "PDF File URL (optional)")}</Label>
+                <Input type="url" dir="ltr" value={bookFileUrl} onChange={(e) => setBookFileUrl(e.target.value)} placeholder="https://..." className="h-10 rounded-xl" />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs font-bold">{ar("وصف مختصر", "Description")}</Label>
+                <Textarea rows={2} value={bookDesc} onChange={(e) => setBookDesc(e.target.value)} className="rounded-xl" />
+              </div>
+              <Button type="submit" disabled={savingBook} className="w-full h-11 rounded-xl font-black bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white">
+                {savingBook ? <Loader2 className="w-4 h-4 animate-spin" /> : ar("رفع الكتاب وتحديد السعر", "Publish Book")}
+              </Button>
+            </form>
+
+            {/* Right: Book Orders + Catalog */}
+            <div className="lg:col-span-3 space-y-6">
+              <div className="bg-white rounded-3xl border border-emerald-500/15 p-5 shadow-sm space-y-3">
+                <h3 className="text-sm font-black text-slate-900">{ar("طلبات شراء النسخ الرقمية من المؤسسات", "Institution Book Orders")} ({bookOrders.length})</h3>
+                {bookOrders.length === 0 ? (
+                  <p className="text-xs text-slate-500 py-6 text-center">{ar("لا توجد طلبات شراء كتب حالياً", "No book orders yet")}</p>
+                ) : (
+                  <div className="space-y-3">
+                    {bookOrders.map((o) => (
+                      <div key={o.id} className="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-black text-sm text-slate-900">{o.book_title}</span>
+                            <Badge className={o.status === "approved" ? "bg-emerald-100 text-emerald-800 text-[10px]" : o.status === "rejected" ? "bg-rose-100 text-rose-800 text-[10px]" : "bg-amber-100 text-amber-800 text-[10px]"}>
+                              {o.status === "approved" ? ar("مدفوع ومعتمد", "Approved") : o.status === "rejected" ? ar("مرفوض", "Rejected") : ar("بانتظار مراجعة الدفع", "Pending Payment")}
+                            </Badge>
+                          </div>
+                          <div className="text-xs text-slate-600 font-semibold">
+                            {o.institution_name} · {o.quantity} {ar("نسخة رقمية", "copies")} · {o.total_price} {o.currency}
+                            {o.payment_reference ? ` · ${ar("مرجع الدفع:", "Ref:")} ${o.payment_reference}` : ""}
+                          </div>
+                          {o.status === "approved" && (
+                            <div className="text-[11px] font-bold text-emerald-700">
+                              {ar(`المستخدم: ${o.used_copies} / ${o.quantity} نسخة`, `Used: ${o.used_copies} / ${o.quantity}`)}
+                            </div>
+                          )}
+                        </div>
+                        {o.status === "pending" && (
+                          <div className="flex items-center gap-2 shrink-0">
+                            <Button size="sm" disabled={busyId === o.id} onClick={() => handleBookOrderDecision(o.id, true)} className="rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white text-xs font-black gap-1">
+                              <Check className="w-3.5 h-3.5" />
+                              <span>{ar("اعتماد الدفع", "Approve Payment")}</span>
+                            </Button>
+                            <Button size="sm" variant="outline" disabled={busyId === o.id} onClick={() => handleBookOrderDecision(o.id, false)} className="rounded-xl text-rose-600 border-rose-200 hover:bg-rose-50 text-xs font-bold gap-1">
+                              <X className="w-3.5 h-3.5" />
+                              <span>{ar("رفض", "Reject")}</span>
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="bg-white rounded-3xl border border-emerald-500/15 p-5 shadow-sm space-y-3">
+                <h3 className="text-sm font-black text-slate-900">{ar("الكتب المتاحة في المكتبة", "Published Library Books")} ({books.length})</h3>
+                {books.length === 0 ? (
+                  <p className="text-xs text-slate-500 py-6 text-center">{ar("لم تتم إضافة كتب بعد", "No books added yet")}</p>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {books.map((b) => (
+                      <div key={b.id} className="p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          {b.cover_url ? (
+                            <img src={b.cover_url} alt="" className="w-11 h-14 rounded-lg object-cover border shrink-0" />
+                          ) : (
+                            <div className="w-11 h-14 rounded-lg bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white flex items-center justify-center shrink-0">
+                              <Library className="w-5 h-5" />
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <div className="text-sm font-black text-slate-900 truncate">{b.title}</div>
+                            {b.author && <div className="text-[11px] text-slate-500 truncate">{b.author}</div>}
+                            <div className="text-xs font-black text-emerald-700 mt-0.5">{b.price_per_copy} {b.currency}</div>
+                          </div>
+                        </div>
+                        <Button size="sm" variant="ghost" onClick={() => handleDeleteBook(b.id)} className="text-rose-500 h-8 w-8 p-0 shrink-0">
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
         ) : (
           filteredMembers.length === 0 ? (
             <div className="bg-white rounded-3xl border border-emerald-500/15 p-12 text-center text-slate-500 font-bold">

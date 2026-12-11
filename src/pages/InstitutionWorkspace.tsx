@@ -22,6 +22,9 @@ import {
   ExternalLink,
   X,
   RefreshCw,
+  Library,
+  Award,
+  ShoppingCart,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -123,6 +126,33 @@ interface ChatMessage {
   created_at: string;
 }
 
+interface LibraryBookRow {
+  id: string;
+  title: string;
+  author: string | null;
+  description: string | null;
+  price_per_copy: number;
+  currency: string;
+  cover_url: string | null;
+  file_url: string | null;
+  active: boolean;
+}
+
+interface BookOrderRow {
+  id: string;
+  institution_id: string;
+  book_id: string;
+  book_title: string;
+  quantity: number;
+  unit_price: number;
+  total_price: number;
+  currency: string;
+  payment_reference: string | null;
+  status: "pending" | "approved" | "rejected";
+  used_copies: number;
+  created_at: string;
+}
+
 function generateInviteCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let code = "UG-";
@@ -148,12 +178,18 @@ export default function InstitutionWorkspace() {
     exam_approval_level: number;
   } | null>(null);
 
-  const [tab, setTab] = useState<"members" | "education" | "exams" | "chat">("members");
+  const [tab, setTab] = useState<"members" | "education" | "exams" | "approved_results" | "library" | "chat">("members");
   const [members, setMembers] = useState<MemberRow[]>([]);
   const [invites, setInvites] = useState<InviteRow[]>([]);
   const [items, setItems] = useState<ContentItem[]>([]);
   const [results, setResults] = useState<ExamResultRow[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [catalogBooks, setCatalogBooks] = useState<LibraryBookRow[]>([]);
+  const [bookOrders, setBookOrders] = useState<BookOrderRow[]>([]);
+  const [selectedBookOrderIds, setSelectedBookOrderIds] = useState<string[]>([]);
+  const [orderQtyMap, setOrderQtyMap] = useState<Record<string, string>>({});
+  const [orderRefMap, setOrderRefMap] = useState<Record<string, string>>({});
+  const [submittingOrderId, setSubmittingOrderId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Invite creator form
@@ -184,18 +220,22 @@ export default function InstitutionWorkspace() {
   const canApproveResults = Boolean(isAdmin || me?.permissions?.approve_exam_results);
 
   const loadWorkspaceData = async (instId: string) => {
-    const [mRes, iRes, itemRes, rRes, msgRes] = await Promise.all([
+    const [mRes, iRes, itemRes, rRes, msgRes, booksRes, ordersRes] = await Promise.all([
       (supabase.from("workspace_members" as any) as any).select("*").eq("institution_id", instId).order("created_at", { ascending: true }),
       (supabase.from("workspace_invitations" as any) as any).select("*").eq("institution_id", instId).order("created_at", { ascending: false }),
       (supabase.from("workspace_items" as any) as any).select("*").eq("institution_id", instId).order("created_at", { ascending: false }),
       (supabase.from("workspace_exam_results" as any) as any).select("*").eq("institution_id", instId).order("created_at", { ascending: false }),
       (supabase.from("workspace_messages" as any) as any).select("*").eq("institution_id", instId).order("created_at", { ascending: true }).limit(200),
+      (supabase.from("platform_library_books" as any) as any).select("*").eq("active", true).order("created_at", { ascending: false }),
+      (supabase.from("institution_book_orders" as any) as any).select("*").eq("institution_id", instId).order("created_at", { ascending: false }),
     ]);
     if (mRes.data) setMembers(mRes.data);
     if (iRes.data) setInvites(iRes.data);
     if (itemRes.data) setItems(itemRes.data);
     if (rRes.data) setResults(rRes.data);
     if (msgRes.data) setMessages(msgRes.data);
+    if (booksRes.data) setCatalogBooks(booksRes.data);
+    if (ordersRes.data) setBookOrders(ordersRes.data);
   };
 
   useEffect(() => {
@@ -326,6 +366,7 @@ export default function InstitutionWorkspace() {
           job_title: invJobTitle.trim(),
           permissions: finalPerms,
           exam_approval_level: finalLevel,
+          assigned_book_order_ids: invRoleCategory === "student" ? selectedBookOrderIds : [],
           created_by: me.id,
         })
         .select("*")
@@ -334,6 +375,7 @@ export default function InstitutionWorkspace() {
       setInvites((prev) => [data as InviteRow, ...prev]);
       setInvJobTitle("");
       setInvPerms({ ...DEFAULT_PERMS });
+      setSelectedBookOrderIds([]);
       toast({ title: ar("تم إنشاء رابط وكود الدعوة بنجاح", "Invite link & code created") });
     } catch (err) {
       toast({
@@ -343,6 +385,44 @@ export default function InstitutionWorkspace() {
       });
     } finally {
       setCreatingInv(false);
+    }
+  };
+
+  const handleOrderBook = async (book: LibraryBookRow) => {
+    if (!institution || !me) return;
+    const qty = Math.max(1, parseInt(orderQtyMap[book.id] || "1", 10) || 1);
+    const ref = (orderRefMap[book.id] || "").trim();
+    setSubmittingOrderId(book.id);
+    try {
+      const { data, error } = await (supabase.from("institution_book_orders" as any) as any)
+        .insert({
+          institution_id: institution.id,
+          institution_name: institution.college_name,
+          book_id: book.id,
+          book_title: book.title,
+          quantity: qty,
+          unit_price: book.price_per_copy,
+          total_price: Number(book.price_per_copy) * qty,
+          currency: book.currency,
+          payment_reference: ref || null,
+          status: "pending",
+          used_copies: 0,
+          created_by: me.id,
+        })
+        .select("*")
+        .single();
+      if (error) throw error;
+      setBookOrders((prev) => [data as BookOrderRow, ...prev]);
+      setOrderQtyMap((prev) => ({ ...prev, [book.id]: "1" }));
+      setOrderRefMap((prev) => ({ ...prev, [book.id]: "" }));
+      toast({
+        title: ar("تم إرسال طلب شراء النسخ الرقمية للأدمن", "Book order sent to platform admin"),
+        description: ar("سيتم تفعيل النسخ تلقائياً فور مراجعة واعتماد الدفع.", "Copies activate once admin approves payment."),
+      });
+    } catch (err) {
+      toast({ title: ar("تعذر إرسال الطلب", "Order failed"), description: localizeErrorMessage(err, isRtl), variant: "destructive" });
+    } finally {
+      setSubmittingOrderId(null);
     }
   };
 
@@ -525,28 +605,35 @@ export default function InstitutionWorkspace() {
       </header>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-8 py-6 space-y-6">
-        {/* 4 Focused Tabs */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 bg-white p-2 rounded-2xl border border-emerald-500/15 shadow-sm">
+        {/* Icon Tiles Navigation */}
+        <div className={`grid grid-cols-2 sm:grid-cols-3 ${isAdmin ? "lg:grid-cols-6" : "lg:grid-cols-5"} gap-3`}>
           {[
-            { id: "members" as const, icon: UserPlus, ar: "الأعضاء وروابط الدعوة", en: "Members & Invites" },
-            { id: "education" as const, icon: BookOpen, ar: "العملية التعليمية", en: "Education Tools" },
-            { id: "exams" as const, icon: ShieldCheck, ar: "اعتماد الاختبارات", en: "Exam Approvals" },
-            { id: "chat" as const, icon: MessageSquare, ar: "الشات والفيديو الداخلي", en: "Internal Chat & Video" },
-          ].map((t) => {
+            { id: "members" as const, icon: UserPlus, ar: "الأعضاء والدعوات", en: "Members & Invites", show: true },
+            { id: "education" as const, icon: BookOpen, ar: "العملية التعليمية", en: "Education", show: true },
+            { id: "exams" as const, icon: ShieldCheck, ar: "اعتماد الاختبارات", en: "Approvals", show: true },
+            { id: "approved_results" as const, icon: Award, ar: "النتائج المعتمدة", en: "Approved Results", show: true },
+            { id: "library" as const, icon: Library, ar: "المكتبة", en: "Library", show: isAdmin },
+            { id: "chat" as const, icon: MessageSquare, ar: "الشات والفيديو", en: "Chat & Video", show: true },
+          ].filter((t) => t.show).map((t) => {
             const Icon = t.icon;
+            const active = tab === t.id;
             return (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => setTab(t.id)}
-                className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black transition-all ${
-                  tab === t.id
-                    ? "bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white shadow-sm"
-                    : "text-slate-600 hover:bg-slate-100"
+                className={`group flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border transition-all ${
+                  active
+                    ? "bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white border-transparent shadow-lg shadow-emerald-700/20"
+                    : "bg-white text-slate-700 border-emerald-500/15 hover:border-emerald-400 hover:shadow-sm"
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{isRtl ? t.ar : t.en}</span>
+                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-105 ${
+                  active ? "bg-white/20 text-white" : "bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white shadow-sm"
+                }`}>
+                  <Icon className="w-5 h-5" />
+                </div>
+                <span className="text-xs font-black text-center leading-tight">{isRtl ? t.ar : t.en}</span>
               </button>
             );
           })}
@@ -591,6 +678,49 @@ export default function InstitutionWorkspace() {
                     className="h-11 rounded-xl"
                   />
                 </div>
+
+                {invRoleCategory === "student" && (
+                  <div className="space-y-2.5 pt-1">
+                    <Label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                      <Library className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>{ar("الكتب الدراسية للطالب (من رصيد المؤسسة المعتمد)", "Assign Books (from approved copies)")}</span>
+                    </Label>
+                    {bookOrders.filter((o) => o.status === "approved" && o.used_copies < o.quantity).length === 0 ? (
+                      <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-800">
+                        {ar("لا توجد نسخ رقمية معتمدة متاحة حالياً. يمكنك طلب الكتب من أيقونة «المكتبة» وبعد اعتماد الأدمن للدفع ستظهر هنا تلقائياً.", "No approved digital copies available yet. Order books from the Library tab.")}
+                      </div>
+                    ) : (
+                      <div className="space-y-2 max-h-48 overflow-y-auto">
+                        {bookOrders
+                          .filter((o) => o.status === "approved" && o.used_copies < o.quantity)
+                          .map((o) => {
+                            const remaining = o.quantity - o.used_copies;
+                            const checked = selectedBookOrderIds.includes(o.id);
+                            return (
+                              <label key={o.id} className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200 cursor-pointer">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <input
+                                    type="checkbox"
+                                    checked={checked}
+                                    onChange={(e) => {
+                                      setSelectedBookOrderIds((prev) =>
+                                        e.target.checked ? [...prev, o.id] : prev.filter((id) => id !== o.id)
+                                      );
+                                    }}
+                                    className="w-4 h-4 accent-emerald-600"
+                                  />
+                                  <span className="text-xs font-bold text-slate-800 truncate">{o.book_title}</span>
+                                </div>
+                                <Badge className="bg-white text-emerald-700 border-emerald-300 text-[10px] shrink-0">
+                                  {ar(`متبقي ${remaining} من ${o.quantity}`, `${remaining}/${o.quantity} left`)}
+                                </Badge>
+                              </label>
+                            );
+                          })}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {invRoleCategory === "staff" && (
                   <div className="space-y-2.5 pt-1">
@@ -861,6 +991,156 @@ export default function InstitutionWorkspace() {
                 })}
               </div>
             )}
+          </div>
+        )}
+
+        {/* TAB: APPROVED EXAM RESULTS */}
+        {tab === "approved_results" && (
+          <div className="bg-white rounded-3xl border border-emerald-500/15 p-5 sm:p-6 shadow-sm space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white flex items-center justify-center">
+                <Award className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-base font-black text-slate-900">{ar("نتائج الاختبارات المعتمدة نهائياً", "Approved Exam Results")}</h2>
+                <p className="text-xs text-slate-500 font-semibold">{ar("النتائج التي اجتازت جميع مراحل الموافقة داخل المؤسسة", "Results that passed all approval stages")}</p>
+              </div>
+            </div>
+            {results.filter((r) => r.status === "approved").length === 0 ? (
+              <div className="py-12 text-center text-slate-500 font-bold text-sm">
+                {ar("لا توجد نتائج معتمدة نهائياً حتى الآن", "No finally approved results yet")}
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {results.filter((r) => r.status === "approved").map((r) => (
+                  <div key={r.id} className="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-black text-sm text-slate-900">{r.exam_title}</span>
+                        <Badge className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-xs font-black">
+                          {r.score} / {r.max_score}
+                        </Badge>
+                        <Badge className="bg-white text-emerald-700 border-emerald-300 text-[10px]">
+                          {ar("معتمد نهائياً", "Approved")}
+                        </Badge>
+                      </div>
+                      <div className="text-xs text-slate-600 font-semibold">{ar("الطالب:", "Student:")} {r.student_name}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB: DIGITAL LIBRARY (INSTITUTION ADMIN ONLY) */}
+        {tab === "library" && isAdmin && (
+          <div className="space-y-6">
+            <div className="bg-white rounded-3xl border border-emerald-500/15 p-5 sm:p-6 shadow-sm space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white flex items-center justify-center shadow-sm">
+                  <Library className="w-6 h-6" />
+                </div>
+                <div>
+                  <h2 className="text-base sm:text-lg font-black text-slate-900">{ar("مكتبة دار عبيد للنشر والتوزيع والطباعة", "UNIGATES & Dar Obeid Digital Library")}</h2>
+                  <p className="text-xs text-slate-500 font-semibold">
+                    {ar("اختر الكتب وعدد النسخ الرقمية المطلوبة، وبعد موافقة الأدمن على الدفع يمكنك تخصيصها للطلاب عند التسجيل.", "Select books & digital copy quantities; after admin approves payment, assign them to students.")}
+                  </p>
+                </div>
+              </div>
+
+              {catalogBooks.length === 0 ? (
+                <div className="py-10 text-center text-slate-500 font-bold text-sm">
+                  {ar("لم يقم مدير المنصة بإضافة كتب إلى المكتبة بعد", "No books published in the catalog yet")}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {catalogBooks.map((book) => {
+                    const qty = Math.max(1, parseInt(orderQtyMap[book.id] || "1", 10) || 1);
+                    const total = Number(book.price_per_copy) * qty;
+                    return (
+                      <div key={book.id} className="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-3">
+                        <div className="flex items-start gap-3">
+                          {book.cover_url ? (
+                            <img src={book.cover_url} alt="" className="w-14 h-20 rounded-xl object-cover border shrink-0" />
+                          ) : (
+                            <div className="w-14 h-20 rounded-xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white flex items-center justify-center shrink-0">
+                              <Library className="w-6 h-6" />
+                            </div>
+                          )}
+                          <div className="min-w-0 space-y-1">
+                            <h3 className="text-sm font-black text-slate-900">{book.title}</h3>
+                            {book.author && <p className="text-[11px] text-slate-500 font-semibold">{book.author}</p>}
+                            {book.description && <p className="text-[11px] text-slate-600 line-clamp-2">{book.description}</p>}
+                            <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 text-xs font-black">
+                              {book.price_per_copy} {book.currency} / {ar("نسخة", "copy")}
+                            </Badge>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200">
+                          <div className="space-y-1">
+                            <Label className="text-[11px] font-bold">{ar("عدد النسخ الرقمية", "Copies")}</Label>
+                            <Input
+                              type="number"
+                              min="1"
+                              value={orderQtyMap[book.id] || "1"}
+                              onChange={(e) => setOrderQtyMap((prev) => ({ ...prev, [book.id]: e.target.value }))}
+                              className="h-9 rounded-lg text-xs font-bold"
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <Label className="text-[11px] font-bold">{ar("رقم إيصال الدفع", "Payment Ref")}</Label>
+                            <Input
+                              value={orderRefMap[book.id] || ""}
+                              onChange={(e) => setOrderRefMap((prev) => ({ ...prev, [book.id]: e.target.value }))}
+                              placeholder={ar("اختياري / رقم التحويل", "Transfer ref")}
+                              className="h-9 rounded-lg text-xs"
+                            />
+                          </div>
+                        </div>
+
+                        <Button
+                          disabled={submittingOrderId === book.id}
+                          onClick={() => handleOrderBook(book)}
+                          className="w-full h-10 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white text-xs font-black gap-2"
+                        >
+                          {submittingOrderId === book.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShoppingCart className="w-4 h-4" />}
+                          <span>{ar(`طلب ${qty} نسخة — الإجمالي: ${total} ${book.currency}`, `Order ${qty} copies (${total} ${book.currency})`)}</span>
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Institution's Orders & Remaining Copies */}
+            <div className="bg-white rounded-3xl border border-emerald-500/15 p-5 sm:p-6 shadow-sm space-y-3">
+              <h3 className="text-sm sm:text-base font-black text-slate-900">{ar("رصيد وطلبات الكتب الرقمية الخاصة بمؤسستك", "Your Institution Book Orders & Balances")}</h3>
+              {bookOrders.length === 0 ? (
+                <p className="text-xs text-slate-500 py-6 text-center">{ar("لم تطلب المؤسسة أي كتب رقمية بعد", "No book orders placed yet")}</p>
+              ) : (
+                <div className="space-y-2.5">
+                  {bookOrders.map((o) => (
+                    <div key={o.id} className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-black text-sm text-slate-900">{o.book_title}</span>
+                          <Badge className={o.status === "approved" ? "bg-emerald-100 text-emerald-800 text-[10px]" : o.status === "rejected" ? "bg-rose-100 text-rose-800 text-[10px]" : "bg-amber-100 text-amber-800 text-[10px]"}>
+                            {o.status === "approved" ? ar("مدفوع ومفعّل", "Approved") : o.status === "rejected" ? ar("مرفوض", "Rejected") : ar("بانتظار اعتماد الأدمن للدفع", "Pending Admin Approval")}
+                          </Badge>
+                        </div>
+                        <div className="text-xs text-slate-600 font-semibold mt-0.5">
+                          {o.quantity} {ar("نسخة", "copies")} · {o.total_price} {o.currency}
+                          {o.status === "approved" ? ` · ${ar(`المتبقي للطلاب: ${o.quantity - o.used_copies}`, `Remaining: ${o.quantity - o.used_copies}`)}` : ""}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
 

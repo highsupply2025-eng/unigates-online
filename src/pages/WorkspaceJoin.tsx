@@ -113,6 +113,34 @@ export default function WorkspaceJoin() {
         .update({ used: true, used_by: userId, used_at: new Date().toISOString() })
         .eq("id", invite.id);
 
+      // Assign digital books from approved institution orders if specified on student invite
+      const assignedOrderIds: string[] = Array.isArray(invite.assigned_book_order_ids)
+        ? invite.assigned_book_order_ids
+        : [];
+      if (invite.role_category === "student" && assignedOrderIds.length > 0) {
+        for (const orderId of assignedOrderIds) {
+          const { data: ord } = await (supabase.from("institution_book_orders" as any) as any)
+            .select("id, book_id, book_title, quantity, used_copies, status")
+            .eq("id", orderId)
+            .eq("institution_id", invite.institution_id)
+            .maybeSingle();
+          if (ord && ord.status === "approved" && ord.used_copies < ord.quantity) {
+            await (supabase.from("student_assigned_books" as any) as any).insert({
+              institution_id: invite.institution_id,
+              order_id: ord.id,
+              book_id: ord.book_id,
+              book_title: ord.book_title,
+              student_email: targetEmail,
+              student_user_id: userId,
+              invitation_id: invite.id,
+            });
+            await (supabase.from("institution_book_orders" as any) as any)
+              .update({ used_copies: ord.used_copies + 1 })
+              .eq("id", ord.id);
+          }
+        }
+      }
+
       toast({ title: ar("تم الانضمام بنجاح إلى مساحة المؤسسة", "Successfully joined institution workspace") });
       navigate("/workspace", { replace: true });
     } catch (err) {

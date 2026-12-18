@@ -1089,7 +1089,7 @@ export default function PlatformAdminGate() {
                         type="button"
                         variant="outline"
                         size="sm"
-                        onClick={() => setSelectedInstitution(row)}
+                        onClick={() => navigate(`/ug-portal-gate/dossier/institution/${row.id}`)}
                         className="rounded-xl text-xs font-bold gap-1.5 border-emerald-500/30 text-emerald-700 hover:bg-emerald-50"
                       >
                         <FileText className="w-3.5 h-3.5" />
@@ -1287,7 +1287,7 @@ export default function PlatformAdminGate() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => setSelectedMember(m)}
+                    onClick={() => navigate(`/ug-portal-gate/dossier/member/${m.id}`)}
                     className="rounded-xl text-xs font-bold gap-1.5 border-emerald-500/30 text-emerald-700 hover:bg-emerald-50 shrink-0"
                   >
                     <FileText className="w-3.5 h-3.5" />

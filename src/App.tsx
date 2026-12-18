@@ -43,6 +43,7 @@ const TeacherDashboard = lazy(() => import("./pages/TeacherDashboard"));
 const CourseProviderDashboard = lazy(() => import("./pages/CourseProviderDashboard"));
 const LecturerCourseContent = lazy(() => import("./pages/LecturerCourseContent"));
 const PlatformAdminGate = lazy(() => import("./pages/PlatformAdminGate"));
+const AdminDossierPage = lazy(() => import("./pages/AdminDossierPage"));
 const InstitutionWorkspace = lazy(() => import("./pages/InstitutionWorkspace"));
 const WorkspaceJoin = lazy(() => import("./pages/WorkspaceJoin"));
 const WatchStream = lazy(() => import("./pages/WatchStream"));
@@ -248,6 +249,7 @@ const App = () => (
               <Route path="/courses/dashboard/:role" element={<CourseProviderDashboard />} />
               <Route path="/lecturer/course/:courseId" element={<LecturerCourseContent />} />
               <Route path="/ug-portal-gate" element={<PlatformAdminGate />} />
+              <Route path="/ug-portal-gate/dossier/:kind/:id" element={<AdminDossierPage />} />
               <Route path="/admin/dashboard" element={<Navigate to="/" replace />} />
               <Route path="/admin/nashr" element={<Navigate to="/" replace />} />
               <Route path="/admin/bookstore" element={<Navigate to="/" replace />} />

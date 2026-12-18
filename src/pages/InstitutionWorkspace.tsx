@@ -230,6 +230,11 @@ export default function InstitutionWorkspace() {
   const canUploadAssignment = Boolean(isAdmin || me?.permissions?.upload_assignment);
   const canManageExams = Boolean(isAdmin || me?.permissions?.manage_exams);
   const canApproveResults = Boolean(isAdmin || me?.permissions?.approve_exam_results);
+  const hasChatParticipants = Boolean(
+    me &&
+      (members.some((m) => (m.email || "").toLowerCase() !== me.email.toLowerCase()) ||
+        (!isAdmin && members.length > 0))
+  );
 
   const loadWorkspaceData = async (instId: string) => {
     const [mRes, iRes, itemRes, rRes, msgRes, booksRes, ordersRes] = await Promise.all([
@@ -625,7 +630,7 @@ export default function InstitutionWorkspace() {
             { id: "exams" as const, icon: ShieldCheck, ar: "اعتماد الاختبارات", en: "Approvals", show: canApproveResults },
             { id: "approved_results" as const, icon: Award, ar: "النتائج المعتمدة", en: "Approved Results", show: true },
             { id: "library" as const, icon: Library, ar: "المكتبة", en: "Library", show: isAdmin },
-            { id: "chat" as const, icon: MessageSquare, ar: "الشات والفيديو", en: "Chat & Video", show: true },
+            { id: "chat" as const, icon: MessageSquare, ar: "الشات والفيديو", en: "Chat & Video", show: hasChatParticipants },
           ].filter((t) => t.show).map((t) => {
             const Icon = t.icon;
             const active = tab === t.id;
@@ -1179,10 +1184,6 @@ export default function InstitutionWorkspace() {
 
         {/* TAB 4: INTERNAL CHAT & VIDEO CALLS */}
         {tab === "chat" && (() => {
-          const hasChatParticipants =
-            members.some((m) => (m.email || "").toLowerCase() !== me.email.toLowerCase()) ||
-            (!isAdmin && members.length > 0);
-
           if (!hasChatParticipants) {
             return (
               <div className="bg-white rounded-3xl border border-emerald-500/15 shadow-sm p-8 sm:p-12 text-center space-y-4">

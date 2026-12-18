@@ -1178,71 +1178,106 @@ export default function InstitutionWorkspace() {
         )}
 
         {/* TAB 4: INTERNAL CHAT & VIDEO CALLS */}
-        {tab === "chat" && (
-          <div className="bg-white rounded-3xl border border-emerald-500/15 shadow-sm overflow-hidden flex flex-col h-[540px]">
-            <div className="p-4 border-b border-emerald-500/15 flex items-center justify-between gap-3 bg-emerald-50/40">
-              <div>
-                <h2 className="text-sm sm:text-base font-black text-slate-900">{ar("الشات الداخلي للمؤسسة", "Internal Institution Chat")}</h2>
-                <p className="text-[11px] text-emerald-700 font-semibold">{ar("محادثة خاصة ومستقلة بأعضاء هذه المؤسسة فقط", "Private chat strictly for this institution's members")}</p>
-              </div>
-              <Button onClick={handleStartVideoCall} size="sm" className="rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white font-black text-xs gap-1.5 shadow-sm">
-                <Video className="w-4 h-4" />
-                <span>{ar("بدء مكالمة فيديو", "Start Video Call")}</span>
-              </Button>
-            </div>
+        {tab === "chat" && (() => {
+          const hasChatParticipants =
+            members.some((m) => (m.email || "").toLowerCase() !== me.email.toLowerCase()) ||
+            (!isAdmin && members.length > 0);
 
-            <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/40">
-              {messages.length === 0 ? (
-                <div className="h-full flex items-center justify-center text-slate-400 text-sm font-bold">
-                  {ar("ابدأ أول محادثة مع أعضاء مؤسستك الآن", "Start the first conversation with your members")}
+          if (!hasChatParticipants) {
+            return (
+              <div className="bg-white rounded-3xl border border-emerald-500/15 shadow-sm p-8 sm:p-12 text-center space-y-4">
+                <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white flex items-center justify-center shadow-lg">
+                  <Users className="w-8 h-8" />
                 </div>
-              ) : (
-                messages.map((msg) => {
-                  const mine = msg.sender_id === me.id;
-                  return (
-                    <div key={msg.id} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
-                      <span className="text-[10px] font-bold text-slate-500 mb-1 px-1">
-                        {msg.sender_name} {msg.sender_title ? `· ${msg.sender_title}` : ""}
-                      </span>
-                      <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm shadow-xs ${
-                        mine ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white" : "bg-white border border-slate-200 text-slate-800"
-                      }`}>
-                        <p className="font-medium leading-relaxed">{msg.body}</p>
-                        {msg.kind === "video_call" && msg.room_url && (
-                          <a
-                            href={msg.room_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black ${
-                              mine ? "bg-white text-emerald-700" : "bg-emerald-600 text-white"
-                            }`}
-                          >
-                            <Video className="w-3.5 h-3.5" />
-                            <span>{ar("انضمام لمكالمة الفيديو", "Join Video Call")}</span>
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-              <div ref={chatEndRef} />
-            </div>
+                <h2 className="text-lg sm:text-xl font-black text-slate-900">
+                  {ar("الشات والفيديو الداخلي غير متاح بعد", "Internal Chat & Video Not Active Yet")}
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 font-semibold max-w-md mx-auto leading-relaxed">
+                  {ar(
+                    "لا تبدأ المحادثة أو مكالمات الفيديو إلا بعد إضافة عضو هيئة تدريس أو طالب واحد على الأقل إلى المؤسسة عبر رابط الدعوة.",
+                    "Chat and video calls unlock once at least one faculty member or student has joined this institution."
+                  )}
+                </p>
+                {isAdmin && (
+                  <Button
+                    type="button"
+                    onClick={() => setTab("members")}
+                    className="h-11 px-6 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white font-black text-xs sm:text-sm gap-2"
+                  >
+                    <UserPlus className="w-4 h-4" />
+                    <span>{ar("الانتقال لإضافة عضو أو طالب", "Add Member or Student")}</span>
+                  </Button>
+                )}
+              </div>
+            );
+          }
 
-            <form onSubmit={handleSendChat} className="p-3 border-t border-emerald-500/15 bg-white flex items-center gap-2">
-              <Input
-                value={chatText}
-                onChange={(e) => setChatText(e.target.value)}
-                placeholder={ar("اكتب رسالتك لأعضاء المؤسسة...", "Write a message to institution members...")}
-                className="h-11 rounded-xl flex-1"
-              />
-              <Button type="submit" disabled={sendingChat || !chatText.trim()} className="h-11 px-5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white font-black gap-1.5">
-                {sendingChat ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4 rtl:rotate-180" />}
-                <span className="hidden sm:inline">{ar("إرسال", "Send")}</span>
-              </Button>
-            </form>
-          </div>
-        )}
+          return (
+            <div className="bg-white rounded-3xl border border-emerald-500/15 shadow-sm overflow-hidden flex flex-col h-[540px]">
+              <div className="p-4 border-b border-emerald-500/15 flex items-center justify-between gap-3 bg-emerald-50/40">
+                <div>
+                  <h2 className="text-sm sm:text-base font-black text-slate-900">{ar("الشات الداخلي للمؤسسة", "Internal Institution Chat")}</h2>
+                  <p className="text-[11px] text-emerald-700 font-semibold">{ar("محادثة خاصة ومستقلة بأعضاء هذه المؤسسة فقط", "Private chat strictly for this institution's members")}</p>
+                </div>
+                <Button onClick={handleStartVideoCall} size="sm" className="rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white font-black text-xs gap-1.5 shadow-sm">
+                  <Video className="w-4 h-4" />
+                  <span>{ar("بدء مكالمة فيديو", "Start Video Call")}</span>
+                </Button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/40">
+                {messages.length === 0 ? (
+                  <div className="h-full flex items-center justify-center text-slate-400 text-sm font-bold">
+                    {ar("ابدأ أول محادثة مع أعضاء مؤسستك الآن", "Start the first conversation with your members")}
+                  </div>
+                ) : (
+                  messages.map((msg) => {
+                    const mine = msg.sender_id === me.id;
+                    return (
+                      <div key={msg.id} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
+                        <span className="text-[10px] font-bold text-slate-500 mb-1 px-1">
+                          {msg.sender_name} {msg.sender_title ? `· ${msg.sender_title}` : ""}
+                        </span>
+                        <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm shadow-xs ${
+                          mine ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white" : "bg-white border border-slate-200 text-slate-800"
+                        }`}>
+                          <p className="font-medium leading-relaxed">{msg.body}</p>
+                          {msg.kind === "video_call" && msg.room_url && (
+                            <a
+                              href={msg.room_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black ${
+                                mine ? "bg-white text-emerald-700" : "bg-emerald-600 text-white"
+                              }`}
+                            >
+                              <Video className="w-3.5 h-3.5" />
+                              <span>{ar("انضمام لمكالمة الفيديو", "Join Video Call")}</span>
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+                <div ref={chatEndRef} />
+              </div>
+
+              <form onSubmit={handleSendChat} className="p-3 border-t border-emerald-500/15 bg-white flex items-center gap-2">
+                <Input
+                  value={chatText}
+                  onChange={(e) => setChatText(e.target.value)}
+                  placeholder={ar("اكتب رسالتك لأعضاء المؤسسة...", "Write a message to institution members...")}
+                  className="h-11 rounded-xl flex-1"
+                />
+                <Button type="submit" disabled={sendingChat || !chatText.trim()} className="h-11 px-5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white font-black gap-1.5">
+                  {sendingChat ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4 rtl:rotate-180" />}
+                  <span className="hidden sm:inline">{ar("إرسال", "Send")}</span>
+                </Button>
+              </form>
+            </div>
+          );
+        })()}
       </main>
     </div>
   );
